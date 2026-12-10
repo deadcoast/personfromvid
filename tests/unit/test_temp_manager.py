@@ -1,5 +1,6 @@
 """Unit tests for TempManager."""
 
+import os
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -61,15 +62,90 @@ class TestTempManager:
         manager = TempManager(str(temp_video_file), mock_config)
 
         assert manager.video_path == temp_video_file
-        expected_temp_name = f"temp_{temp_video_file.stem}"
-        assert manager.temp_dir_name == expected_temp_name
+        assert manager.temp_dir_name.startswith(f"temp_{temp_video_file.stem}_")
+        assert len(manager.temp_dir_name.rsplit("_", 1)[1]) == 16
 
         # Check that temp directory is in cache directory
-        expected_temp_path = mock_config.storage.cache_directory / "temp" / expected_temp_name
+        expected_temp_path = mock_config.storage.cache_directory / "temp" / manager.temp_dir_name
         assert manager.temp_dir_path == expected_temp_path
 
         # Initially no subdirectories should be set
         assert manager.frames_dir is None
+
+    @pytest.mark.parametrize("second_name", ["other/clip.mp4", "clip.mkv"])
+    def test_same_stem_videos_have_isolated_workspaces(self, tmp_path, mock_config, second_name):
+        """Retained frames and state for one source cannot be reused or deleted by another."""
+        first_video = tmp_path / "clip.mp4"
+        second_video = tmp_path / second_name
+        second_video.parent.mkdir(parents=True, exist_ok=True)
+        first_video.write_bytes(b"first video")
+        second_video.write_bytes(b"second video")
+        first = TempManager(str(first_video), mock_config)
+        second = TempManager(str(second_video), mock_config)
+
+        first.create_temp_structure()
+        second.create_temp_structure()
+        first.get_temp_file_path("clip_info.json").write_text("first state")
+        second_state = second.get_temp_file_path("clip_info.json")
+        second_state.write_text("second state")
+        second_frame = second.get_frames_dir() / "frame.jpg"
+        second_frame.write_bytes(b"second frame")
+
+        assert first.temp_dir_path != second.temp_dir_path
+        first.cleanup_temp_files()
+        assert second_state.read_text() == "second state"
+        assert second_frame.read_bytes() == b"second frame"
+
+    @pytest.mark.parametrize("include_destination", [False, True])
+    def test_relative_and_absolute_source_paths_share_workspace(
+        self, tmp_path, mock_config, monkeypatch, include_destination
+    ):
+        """A rerun from a different working directory still finds the same state."""
+        video = tmp_path / "clip.mp4"
+        video.write_bytes(b"video")
+        absolute_manager = TempManager(
+            str(video),
+            mock_config,
+            output_directory=tmp_path / "output" if include_destination else None,
+        )
+        monkeypatch.chdir(tmp_path)
+        relative_manager = TempManager(
+            "clip.mp4",
+            mock_config,
+            output_directory=Path("output") if include_destination else None,
+        )
+
+        assert absolute_manager.temp_dir_path == relative_manager.temp_dir_path
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows paths are case insensitive")
+    @pytest.mark.parametrize("include_destination", [False, True])
+    def test_windows_source_path_case_shares_workspace(
+        self, tmp_path, mock_config, include_destination
+    ):
+        """Path spelling must not split resumable workspaces on Windows."""
+        video = tmp_path / "Clip.mp4"
+        video.write_bytes(b"video")
+        output = tmp_path / "Output"
+        first = TempManager(
+            str(video), mock_config, output_directory=output if include_destination else None
+        )
+        second = TempManager(
+            str(video).swapcase(),
+            mock_config,
+            output_directory=Path(str(output).swapcase()) if include_destination else None,
+        )
+
+        assert first.temp_dir_path == second.temp_dir_path
+
+    def test_custom_temp_directory_keeps_source_isolation(self, tmp_path, mock_config):
+        """A configured temporary root still provides one workspace per source."""
+        mock_config.storage.temp_directory = tmp_path / "work"
+        first = TempManager(str(tmp_path / "first" / "clip.mp4"), mock_config)
+        second = TempManager(str(tmp_path / "second" / "clip.mp4"), mock_config)
+
+        assert first.temp_dir_path.parent == mock_config.storage.temp_directory
+        assert second.temp_dir_path.parent == mock_config.storage.temp_directory
+        assert first.temp_dir_path != second.temp_dir_path
 
     def test_create_temp_structure(self, temp_manager):
         """Test creating temporary directory structure."""

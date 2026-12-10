@@ -372,25 +372,24 @@ class ProcessingPipeline:
     ) -> ProcessingResult:
         """Execute all pipeline steps in sequence."""
         step_map = {step.step_name: step for step in self._steps}
-        steps_to_execute = [
-            (name, step_map[name])
-            for name in get_pipeline_step_names()
-            if name in step_map
-        ]
+        step_names = get_pipeline_step_names()
 
         start_index = 0
         if start_from:
             try:
-                start_index = get_pipeline_step_names().index(start_from)
+                start_index = step_names.index(start_from)
             except ValueError:
                 self.logger.error(f"Cannot resume from unknown step: {start_from}")
                 raise StateManagementError(
                     f"Resume step '{start_from}' not found."
                 ) from None
 
-        for i, (step_name, step_instance) in enumerate(
-            steps_to_execute[start_index:], start_index + 1
-        ):
+        # Slice before filtering the inactive selection step. Its position still
+        # exists in persisted state, but not in this run's step implementations.
+        for i, step_name in enumerate(step_names[start_index:], start_index + 1):
+            if step_name not in step_map:
+                continue
+            step_instance = step_map[step_name]
             if self._interrupted:
                 raise InterruptionError("Processing interrupted")
 
@@ -438,7 +437,7 @@ class ProcessingPipeline:
         result = self._create_success_result()
 
         if self.formatter:
-            output_path = str(self.config.storage.temp_directory or "auto-generated")
+            output_path = str(self.context.output_directory)
             self.formatter.print_completion_summary(result, output_path)
 
         return result

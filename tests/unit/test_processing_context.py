@@ -1,13 +1,17 @@
 """Unit tests for ProcessingContext."""
 
+import hashlib
 import tempfile
 from dataclasses import FrozenInstanceError
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from personfromvid.data import Config, ProcessingContext
+from personfromvid.core.state_manager import StateManager
+from personfromvid.data import Config, PipelineState, ProcessingContext, VideoMetadata
+from personfromvid.data.constants import get_pipeline_step_names
 
 
 class TestProcessingContext:
@@ -65,8 +69,54 @@ class TestProcessingContext:
         assert context.output_directory.exists()
 
         # Verify TempManager was instantiated and used
-        MockTempManager.assert_called_once_with(str(temp_video_file), context.config)
+        MockTempManager.assert_called_once_with(
+            str(temp_video_file), context.config, output_directory=context.output_directory
+        )
         context.temp_manager.create_temp_structure.assert_called_once()
+
+    def test_changed_output_directory_cannot_reuse_completed_state(self, tmp_path, config):
+        """A retained successful run must not make a different destination appear complete."""
+        video = tmp_path / "clip.mp4"
+        video.write_bytes(b"video content")
+        config.storage.cache_directory = tmp_path / "cache"
+        config.storage.keep_temp = True
+        first = ProcessingContext(video, video.stem, config, tmp_path / "first_output")
+        output_file = first.output_directory / "face.jpg"
+        output_file.write_bytes(b"existing output")
+        metadata = VideoMetadata(
+            duration=1.0,
+            fps=30.0,
+            width=640,
+            height=480,
+            codec="h264",
+            total_frames=30,
+            file_size_bytes=video.stat().st_size,
+            format="mp4",
+        )
+        now = datetime.now()
+        completed_state = PipelineState(
+            video_file=str(video),
+            video_hash=hashlib.sha256(video.read_bytes()).hexdigest(),
+            video_metadata=metadata,
+            model_versions={},
+            created_at=now,
+            last_updated=now,
+            processing_stats={"output_files": [str(output_file)]},
+        )
+        for step_name in get_pipeline_step_names():
+            completed_state.complete_step(step_name)
+        StateManager(first).save_state(completed_state)
+
+        second = ProcessingContext(video, video.stem, config, tmp_path / "second_output")
+        assert second.temp_directory != first.temp_directory
+        assert StateManager(second).load_state() is None
+        assert output_file.read_bytes() == b"existing output"
+
+        # Rerunning the original destination must still find its retained state.
+        original_destination = ProcessingContext(video, video.stem, config, first.output_directory)
+        loaded = StateManager(original_destination).load_state()
+        assert loaded.is_fully_completed()
+        assert loaded.processing_stats["output_files"] == [str(output_file)]
 
     def test_processing_context_is_frozen(self, processing_context):
         """Test that ProcessingContext is immutable (frozen)."""

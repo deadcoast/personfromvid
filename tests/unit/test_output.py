@@ -1223,9 +1223,9 @@ class TestOutputGenerationStep:
         output_step.state.fail_step.assert_called_once_with("output_generation", "Test error")
 
     @patch('personfromvid.core.steps.output_generation.ImageWriter')
-    def test_person_selection_processing_error_recovery(self, mock_image_writer_class, output_step, sample_person_selection):
-        """Test error recovery during PersonSelection processing."""
-        # Setup: First PersonSelection fails, second succeeds
+    def test_person_selection_processing_error_propagates(self, mock_image_writer_class, output_step, sample_person_selection):
+        """A failed write must not produce a successful output step."""
+        # Setup: First PersonSelection fails before the second is attempted
         mock_image_writer = Mock()
         mock_image_writer.save_person_outputs.side_effect = [Exception("Processing error"), ["/test/output/success.jpg"]]
         mock_image_writer_class.return_value = mock_image_writer
@@ -1236,13 +1236,11 @@ class TestOutputGenerationStep:
         # Create two PersonSelection objects
         person_selections = [sample_person_selection, sample_person_selection]
 
-        # Execute
-        output_step._process_person_selections(person_selections)
+        with pytest.raises(Exception, match="Processing error"):
+            output_step._process_person_selections(person_selections)
 
-        # Verify: Warning logged for first failure, processing continued for second
-        assert output_step.logger.warning.call_count == 1  # One warning for one failure
-        assert mock_image_writer.save_person_outputs.call_count == 2
-        assert output_step.state.processing_stats["total_output_files"] == 1  # Only successful output counted
+        mock_image_writer.save_person_outputs.assert_called_once()
+        assert "total_output_files" not in output_step.state.processing_stats
 
 
 class TestImageWriterPersonSelection:

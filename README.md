@@ -80,6 +80,74 @@ pip install -e ".[dev]"
 
 ## Quick Start
 
+### Process video directories
+
+From a source checkout, use `uv run personfromvid` (or `personfromvid` after installing).
+These commands work in PowerShell as well as other shells:
+
+```powershell
+# Review which videos will be processed and where their images will go
+uv run personfromvid "D:\Videos" --recursive --dry-run
+
+# Extract person and face crops into an output folder beside each source video
+uv run personfromvid "D:\Videos" --recursive
+
+# Collect results from several directories under a provided output path
+uv run personfromvid "D:\Videos" "E:\More Videos" --recursive --output-dir "D:\Dataset"
+
+# Optional square crops and a consistent maximum image dimension
+uv run personfromvid "D:\Videos" --recursive --output-dir "D:\Dataset" --crop-ratio 1:1 --resize 512
+```
+
+Directory processing enables person/body crops with natural proportions (`--crop-ratio any`)
+and face crops by default. Explicit configuration settings and CLI crop options take precedence.
+Face restoration remains optional. A single video file retains the existing defaults below.
+
+Without `--output-dir`, a recursive scan creates output folders in **each directory containing
+videos**. Each source gets a separate subfolder with a stable path-derived suffix, so repeated
+names and different formats cannot overwrite one another:
+
+```text
+D:\Videos\
+├── interview.mp4
+├── output\
+│   └── interview.mp4-<source-id>\
+│       ├── ...person crops.jpg
+│       └── ...face crops.jpg
+└── holiday\
+    ├── interview.mp4
+    └── output\
+        └── interview.mp4-<different-source-id>\
+            └── ...images.jpg
+```
+
+With `--output-dir`, those per-video subfolders go directly inside the specified destination.
+The suffix is based on the resolved source path and stays stable across runs with different
+input lists. Moving a source changes its suffix.
+
+- Subdirectories are included only with `--recursive` / `-r`.
+- Discovery recognizes all supported video extensions, including uppercase extensions.
+- Recursive scans skip folders named `output`, the specified destination subtree, and
+  symbolic links. A directory named `output` can still be processed when explicitly supplied.
+- Overlapping inputs are deduplicated. Videos run sequentially, using the existing extraction pipeline.
+- `--dry-run` lists paths without creating directories, loading models, or decoding videos.
+- A corrupt video does not stop the remaining videos. A final summary lists failures and the
+  command exits with status 1 if any video failed. An interruption stops the batch.
+- A completed video can produce no images if no detections pass the filters; the CLI reports this.
+  Images already written are retained when a later video fails.
+- Interrupted videos can resume from their cached state. Use `--force` when changing extraction
+  settings. `--keep-temp` preserves completed state too; rerunning a completed video with retained
+  state does not regenerate its images unless `--force` is used. Completed videos with default
+  cleanup are processed again on the next invocation.
+
+This application selects representative, quality-filtered detections; it does not extract every
+appearance or group named identities across videos. Its face-orientation filter can exclude
+profiles and obscured faces, and body-pose analysis currently runs on frames with retained faces.
+`--max-frames` limits the earliest sampled candidates, so a small value is a quick runtime check,
+not a representative review of a whole video.
+
+### Process a single video
+
 ```bash
 # Standard square crops
 personfromvid video.mp4 --crop-ratio 1:1 --face-restoration
@@ -158,7 +226,7 @@ personfromvid video.mp4 \
 - **`16:9`** (widescreen): Good for cinematic shots, wider context
 - **`4:3`** (portrait): Better for full-body poses, traditional aspect ratio
 - **`any`**: Preserves natural proportions while applying padding
-- **Omit `--crop-ratio`**: No cropping, outputs full frames only
+- **Omit `--crop-ratio`**: Single-file mode uses full frames plus face crops; directory mode defaults to person crops with natural proportions plus face crops, unless configured otherwise.
 
 ### Processing Control
 
@@ -180,25 +248,13 @@ personfromvid video.mp4 --face-restoration --face-restoration-strength 0.9
 
 ### Creating Large Datasets
 
-For processing multiple videos with consistent settings, create a simple script or use shell commands:
+Use the native directory workflow to process multiple videos with consistent settings:
 
 ```bash
-# Process all MP4 files in a directory to create a unified dataset
-for video in *.mp4; do
-    personfromvid "$video" \
-        --crop-ratio 1:1 \
-        --face-restoration \
-        --resize 512 \
-        --output-format jpg \
-        --output-dir ./training_dataset
-done
+personfromvid ./videos --recursive --crop-ratio 1:1 --resize 512 --output-dir ./training_dataset
 
-# Or using find for recursive processing
-find ./videos -name "*.mp4" -exec personfromvid {} \
-    --crop-ratio 1:1 \
-    --face-restoration \
-    --output-dir ./dataset \
-    --device gpu \;
+# A preview of multiple input directories, without processing
+personfromvid ./videos ./more_videos --recursive --dry-run --output-dir ./dataset
 ```
 
 ### Configuration File Approach
@@ -212,6 +268,7 @@ output:
     format: "jpg"
     jpg:
       quality: 95
+    enable_pose_cropping: true
     crop_ratio: "1:1"
     face_restoration_enabled: true
     resize: 512
@@ -222,9 +279,7 @@ models:
 
 Then process videos:
 ```bash
-personfromvid video1.mp4 --config dataset_config.yaml --output-dir ./dataset
-personfromvid video2.mp4 --config dataset_config.yaml --output-dir ./dataset
-personfromvid video3.mp4 --config dataset_config.yaml --output-dir ./dataset
+personfromvid ./videos --recursive --config dataset_config.yaml --output-dir ./dataset
 ```
 
 ### Quality Control and Dataset Curation
@@ -256,7 +311,9 @@ personfromvid video.mp4 \
 | Option | Alias | Description | Default |
 | --- | --- | --- | --- |
 | `--config` | `-c` | Path to a YAML or JSON configuration file. | `None` |
-| `--output-dir` | `-o` | Directory to save output files. | Video's directory |
+| `--output-dir` | `-o` | Destination root. Directory/multiple-input runs use isolated per-video subfolders. | Directory runs: `output/` beside each video; single file: video's directory |
+| `--recursive` | `-r` | Include videos in subdirectories. | `False` |
+| `--dry-run` | | List sources and destinations without processing or creating files. | `False` |
 | `--log-level` | `-l` | Set logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`). | `INFO` |
 | `--verbose` | `-v` | Enable verbose output (sets log level to `DEBUG`). | `False` |
 | `--quiet` | `-q` | Suppress non-essential output. | `False` |
@@ -285,7 +342,7 @@ personfromvid video.mp4 \
 | `--output-face-crop-padding` | Padding around face bounding box (0.0-1.0). | `0.3` |
 | `--face-restoration` / `--no-face-restoration` | Enable/disable GFPGAN face restoration for enhanced quality (faster than Real-ESRGAN, optimized for faces). | `False` |
 | `--face-restoration-strength` | Face restoration strength: 0.0=no effect, 1.0=full restoration, 0.8=recommended balance (0.0-1.0). | `0.8` |
-| `--crop-ratio` | Aspect ratio for crops: fixed ratios (e.g., '1:1', '16:9', '4:3') or 'any' for variable aspect ratios. Automatically enables cropping. | `None` |
+| `--crop-ratio` | Aspect ratio for person crops: fixed ratios (e.g., '1:1', '16:9', '4:3') or 'any' for variable aspect ratios. Automatically enables cropping. | Directory/multiple-input mode: `any`; single file: `None` |
 | `--crop-padding` | Padding around pose bounding box for crops (0.0-1.0). | `0.1` |
 | `--full-frames` | Output full frames in addition to crops when cropping is enabled. | `False` |
 | `--output-png-optimize` / `--no-output-png-optimize` | Enable or disable PNG optimization. | `True` |
@@ -303,12 +360,13 @@ For a full list of options, run `personfromvid --help`.
 
 ## Output Structure
 
-Person From Vid creates dataset-friendly output with descriptive filenames and organized structure. By default, files are saved to the video's directory, but `--output-dir` lets you create unified datasets from multiple videos.
+Person From Vid creates output with descriptive filenames. Directory and multiple-input runs
+use the isolated subfolders described in Quick Start; a single-file invocation saves directly
+to the video's directory or the supplied `--output-dir`.
 
 ### Example Output for `interview.mp4`:
 
 ```
-interview_info.json                         # Processing metadata and frame details
 interview_standing_front_closeup_001.jpg   # Full frame: {video}_{pose}_{head}_{shot}_{rank}
 interview_sitting_profile-left_medium-shot_002.jpg
 interview_face_front_001.jpg               # Face crop: {video}_face_{head-angle}_{rank}
@@ -337,7 +395,7 @@ my_dataset/
 ```
 
 ### File Types
-- **`{video}_info.json`**: Processing metadata, configuration, and frame analysis details
+- **`{video}_info.json`**: Resume state and analysis metadata stored in the temporary cache, not the image output directory. Use `--keep-temp` to retain it after success.
 - **Full Frame Images**: Complete frames with pose, head orientation, and shot type in filename
 - **Face Crops**: Cropped and optionally restored faces with head orientation details
 - **Pose Crops**: Body/pose crops with consistent aspect ratios for ML training
@@ -570,6 +628,10 @@ python scripts/clean.py
 ## Cache and Temporary Files
 
 Person From Vid uses a centralized cache directory to store both AI models and temporary files during video processing. This keeps your video directories clean and makes cache management easier.
+
+Temporary workspaces are isolated by resolved source and destination paths. Videos with equal
+filenames do not share frames or resume state. Legacy `temp_<stem>` workspaces are left untouched;
+the first run after this change starts a new workspace rather than adopting potentially ambiguous state.
 
 ### Cache Directory Locations
 

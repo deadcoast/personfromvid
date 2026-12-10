@@ -181,38 +181,27 @@ class OutputGenerationStep(PipelineStep):
                     if i % 5 == 0:
                         self._check_interrupted()
 
-                    try:
-                        output_files = self._generate_output_for_person_selection(
-                            person_selection, image_writer
-                        )
-                        all_output_files.extend(output_files)
+                    output_files = self._generate_output_for_person_selection(
+                        person_selection, image_writer
+                    )
+                    all_output_files.extend(output_files)
 
-                        # Update progress with actual files generated so far
-                        progress_callback(len(all_output_files))
-                    except Exception as e:
-                        self.logger.warning(
-                            f"⚠️ Failed to generate output for person {person_selection.person_id}: {e}"
-                        )
-                        continue
+                    # Let write errors and interruptions fail this step so the
+                    # pipeline retains its working files for a later retry.
+                    progress_callback(len(all_output_files))
         else:
             for i, person_selection in enumerate(person_selections):
                 # Check for interruption at regular intervals
                 if i % 5 == 0:
                     self._check_interrupted()
 
-                try:
-                    output_files = self._generate_output_for_person_selection(
-                        person_selection, image_writer
-                    )
-                    all_output_files.extend(output_files)
+                output_files = self._generate_output_for_person_selection(
+                    person_selection, image_writer
+                )
+                all_output_files.extend(output_files)
 
-                    # Update progress with actual files generated so far
-                    progress_callback(len(all_output_files))
-                except Exception as e:
-                    self.logger.warning(
-                        f"⚠️ Failed to generate output for person {person_selection.person_id}: {e}"
-                    )
-                    continue
+                # Do not turn a partial or failed write into successful output.
+                progress_callback(len(all_output_files))
 
         self._finalize_output_generation(all_output_files, output_dir, "person-based")
 

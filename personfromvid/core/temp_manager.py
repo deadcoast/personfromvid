@@ -4,6 +4,7 @@ This module manages the lifecycle of temporary directories used during
 video processing, including automatic cleanup and disk space monitoring.
 """
 
+import hashlib
 import os
 import shutil
 import stat
@@ -22,12 +23,18 @@ class TempManager:
     video processing, with automatic cleanup and disk space monitoring.
     """
 
-    def __init__(self, video_path: str, config: Optional[Config] = None):
+    def __init__(
+        self,
+        video_path: str,
+        config: Optional[Config] = None,
+        output_directory: Path | None = None,
+    ):
         """Initialize temporary directory manager.
 
         Args:
             video_path: Path to the video file being processed
             config: Application configuration (uses default if None)
+            output_directory: Destination to isolate resumable output state, when supplied
         """
         self.video_path = Path(video_path)
         self.logger = get_logger("temp_manager")
@@ -43,9 +50,18 @@ class TempManager:
         # Store storage config for convenience
         self.storage_config = self.config.storage
 
-        # Calculate temp directory path in cache directory
-        video_base_name = self.video_path.stem
-        self.temp_dir_name = f"temp_{video_base_name}"
+        # Include the resolved source path so equal stems in different directories
+        # or formats cannot share frames or resume state. Normalize case on Windows
+        # so alternate spellings of the same path retain the same workspace.
+        source_path = os.path.normcase(str(self.video_path.resolve()))
+        video_base_name = Path(source_path).stem
+        workspace_key = source_path
+        if output_directory is not None:
+            # A completed retained state must not suppress output for a new destination.
+            destination_path = os.path.normcase(str(Path(output_directory).resolve()))
+            workspace_key += "\0" + destination_path
+        workspace_hash = hashlib.sha256(workspace_key.encode("utf-8")).hexdigest()[:16]
+        self.temp_dir_name = f"temp_{video_base_name}_{workspace_hash}"
 
         # Use configured temp directory or create in cache directory
         if self.storage_config.temp_directory:

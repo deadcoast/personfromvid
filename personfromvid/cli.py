@@ -15,7 +15,7 @@ from rich.panel import Panel
 from rich.text import Text
 
 from .data.config import Config, LogLevel, load_config
-from .utils.exceptions import PersonFromVidError, format_exception_message
+from .utils.exceptions import PersonFromVidError, ValidationError, format_exception_message
 from .utils.logging import get_logger, setup_logging
 from .utils.validation import validate_system_requirements, validate_video_file
 
@@ -49,7 +49,7 @@ class PersonFromVidCommand(click.Command):
 @click.command(cls=PersonFromVidCommand)
 @click.version_option(version=get_version(), prog_name="Person From Vid")
 @click.argument(
-    "video_path", type=click.Path(exists=True, path_type=Path), required=False
+    "input_paths", type=click.Path(exists=True, path_type=Path), nargs=-1, required=False
 )
 @click.option(
     "--config",
@@ -61,13 +61,14 @@ class PersonFromVidCommand(click.Command):
     "--output-dir",
     "-o",
     type=click.Path(path_type=Path),
-    help="Output directory (default: same as video file)",
+    help="Output directory (directories: an output folder beside each video; single file: video's directory)",
 )
+@click.option("--recursive", "-r", is_flag=True, help="Include videos in subdirectories")
+@click.option("--dry-run", is_flag=True, help="List videos and output paths without processing or creating files")
 @click.option(
     "--log-level",
     "-l",
     type=click.Choice(["DEBUG", "INFO", "WARNING", "ERROR"], case_sensitive=False),
-    default="INFO",
     help="Logging level",
 )
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
@@ -75,7 +76,6 @@ class PersonFromVidCommand(click.Command):
 @click.option(
     "--device",
     type=click.Choice(["cpu", "gpu", "auto"], case_sensitive=False),
-    default="auto",
     help="Computation device preference",
 )
 @click.option(
@@ -176,13 +176,15 @@ class PersonFromVidCommand(click.Command):
     help="Disable structured output format (use basic logging instead)",
 )
 def main(
-    video_path: Optional[Path],
+    input_paths: tuple[Path, ...],
     config: Optional[Path],
     output_dir: Optional[Path],
-    log_level: str,
+    recursive: bool,
+    dry_run: bool,
+    log_level: str | None,
     verbose: bool,
     quiet: bool,
-    device: str,
+    device: str | None,
     batch_size: Optional[int],
     confidence: Optional[float],
     max_frames: Optional[int],
@@ -212,18 +214,26 @@ def main(
     estimation, and head pose analysis to automatically categorize and select the
     best quality frames.
 
-    VIDEO_PATH: Path to the input video file to process.
+    INPUT_PATHS: One or more video files or directories. Directories generate
+    person and face crops in an output folder beside each video, with an isolated
+    subfolder per source. Use --output-dir to collect results elsewhere.
 
     Examples:
 
         # Basic usage
         personfromvid video.mp4
 
+        # Process a directory, including subdirectories
+        personfromvid ./videos --recursive
+
+        # Review destinations before processing multiple directories
+        personfromvid ./videos ./more_videos --dry-run --output-dir ./dataset
+
         # With custom output directory
         personfromvid video.mp4 --output-dir ./extracted_frames
 
         # High quality with verbose output
-        personfromvid video.mp4 --jpg-quality 98 --verbose
+        personfromvid video.mp4 --output-jpg-quality 98 --verbose
 
         # Use GPU acceleration with custom batch size
         personfromvid video.mp4 --device gpu --batch-size 16
@@ -247,10 +257,10 @@ def main(
         personfromvid video.mp4 --crop-ratio 1:1 --face-restoration --resize 512
 
     """
-    # Check for required video path
-    if not video_path:
+    # Keep --help and --version available without input paths.
+    if not input_paths:
         console.print(
-            "[red]Error:[/red] VIDEO_PATH is required when not using --version"
+            "[red]Error:[/red] At least one INPUT_PATH is required when not using --version"
         )
         console.print("Try 'personfromvid --help' for help.")
         sys.exit(1)
@@ -264,8 +274,32 @@ def main(
     processing_context = None
 
     try:
-        # 1. Load configuration and apply overrides
+        from .core.batch import VideoJob, plan_video_jobs
+
+        is_batch = len(input_paths) > 1 or any(path.is_dir() for path in input_paths)
+        jobs = plan_video_jobs(input_paths, output_dir, recursive)
+        if not jobs:
+            raise ValidationError("No supported video files found in the input directories.")
+        if not is_batch:
+            # Preserve the established single-file destination and crop defaults.
+            video_path = jobs[0].video_path
+            destination = output_dir.resolve() if output_dir is not None else video_path.parent
+            jobs = [VideoJob(video_path, destination)]
+
+        if dry_run:
+            console.print(f"Found {len(jobs)} video(s). No files will be created.")
+            for job in jobs:
+                console.print(f"{job.video_path} -> {job.output_directory}", markup=False)
+            return
+
+        # Load configuration once, applying the directory extraction defaults.
         app_config = load_config(config)
+        if is_batch:
+            image_config = app_config.output.image
+            if "enable_pose_cropping" not in image_config.model_fields_set:
+                image_config.enable_pose_cropping = True
+            if image_config.enable_pose_cropping and image_config.crop_ratio is None:
+                image_config.crop_ratio = "any"
         apply_cli_overrides(app_config, locals())
 
         # 2. Set up logging and formatting
@@ -273,37 +307,60 @@ def main(
             app_config, no_structured_output, quiet
         )
 
-        # 3. Validate inputs
-        video_validation = validate_inputs(
-            video_path, app_config, quiet, no_structured_output
-        )
-
-        # 4. Set up output directory and create directories
-        if output_dir is None:
-            output_dir = video_path.parent
+        # Check shared dependencies once. Video failures are isolated below.
+        validate_runtime(will_use_consolidated_formatter)
         app_config.create_directories()
+        failures = []
+        no_output = []
+        completed = 0
+        for index, job in enumerate(jobs, start=1):
+            processing_context = None
+            if is_batch and not quiet:
+                console.print(
+                    f"[{index}/{len(jobs)}] {job.video_path}\nOutput: {job.output_directory}",
+                    markup=False,
+                )
+            try:
+                video_validation = validate_inputs(
+                    job.video_path, app_config, quiet, no_structured_output, check_system=False
+                )
+                if not quiet and not will_use_consolidated_formatter:
+                    show_processing_plan(job.video_path, job.output_directory, app_config)
+                result, processing_context = create_and_run_pipeline(
+                    job.video_path,
+                    job.output_directory,
+                    app_config,
+                    video_validation,
+                    will_use_consolidated_formatter,
+                    logger,
+                    verbose,
+                )
+                if not result.success:
+                    if result.error_message == "Processing interrupted by user":
+                        raise KeyboardInterrupt
+                    raise PersonFromVidError(f"Processing failed: {result.error_message}")
+                completed += 1
+                if getattr(result, "output_files", None) == []:
+                    no_output.append(job.video_path)
+                    console.print(
+                        f"No images selected for {job.video_path}. "
+                        "The video completed, but no detections passed the selection filters.",
+                        markup=False,
+                    )
+            except KeyboardInterrupt:
+                # An interrupted batch must not start the next video.
+                raise
+            except Exception as error:
+                failures.append((job.video_path, str(error)))
+                handle_cli_error(error, processing_context, app_config, verbose)
 
-        # 5. Show processing plan (unless using consolidated formatter)
-        if not will_use_consolidated_formatter:
-            show_processing_plan(video_path, output_dir, app_config)
-
-        # 6. Run pipeline
-        result, processing_context = create_and_run_pipeline(
-            video_path,
-            output_dir,
-            app_config,
-            video_validation,
-            will_use_consolidated_formatter,
-            logger,
-            verbose,
-        )
-
-        # 7. Handle pipeline failure (success cleanup is handled by pipeline itself)
-        if not result.success:
-            handle_cleanup(processing_context, app_config, success=False)
-            console.print(
-                f"[red]Error:[/red] Processing failed: {result.error_message}"
-            )
+        if is_batch:
+            console.print(f"Batch complete: {completed} succeeded, {len(failures)} failed.")
+            if no_output:
+                console.print(f"Completed without images: {len(no_output)} video(s).")
+            for path, message in failures:
+                console.print(f"Failed: {path}: {message}", markup=False)
+        if failures:
             sys.exit(1)
 
     except (PersonFromVidError, KeyboardInterrupt, Exception) as e:
@@ -503,59 +560,34 @@ def setup_logging_and_formatting(
     return will_use_consolidated_formatter, logger
 
 
-def validate_inputs(
-    video_path: Path, config: Config, quiet: bool, no_structured_output: bool = False
-) -> dict:
-    """Handle all system and video validation.
-
-    Returns:
-        dict: Video validation metadata
-
-    Raises:
-        SystemExit: If validation fails
-    """
+def validate_runtime(will_use_consolidated_formatter: bool) -> None:
+    """Validate shared dependencies once before starting any videos."""
     logger = get_logger("cli")
+    if not will_use_consolidated_formatter:
+        logger.info("Validating system requirements...")
+    system_issues = validate_system_requirements()
+    fatal_issues = [issue for issue in system_issues if "Missing required dependency" in issue]
+    if fatal_issues:
+        raise ValidationError("Cannot proceed: " + "; ".join(fatal_issues))
+    if not will_use_consolidated_formatter:
+        for issue in system_issues:
+            logger.warning(issue)
 
-    # Determine if we'll use consolidated formatter for conditional output
-    # Note: This must match the logic from main function
+
+def validate_inputs(
+    video_path: Path,
+    config: Config,
+    quiet: bool,
+    no_structured_output: bool = False,
+    check_system: bool = True,
+) -> dict:
+    """Validate a video, raising a catchable error so batch processing can continue."""
+    logger = get_logger("cli")
     will_use_consolidated_formatter = (
         config.logging.enable_structured_output and not no_structured_output
     )
-
-    # Validate system requirements (suppress detailed output if using consolidated formatter)
-    if not will_use_consolidated_formatter:
-        logger.info("Validating system requirements...")
-
-    system_issues = validate_system_requirements()
-
-    if system_issues:
-        if will_use_consolidated_formatter:
-            # Just check for fatal issues, don't log details
-            fatal_issues = [
-                issue
-                for issue in system_issues
-                if "Missing required dependency" in issue
-            ]
-            if fatal_issues:
-                console.print("[red]Error:[/red] Missing required dependencies")
-                for issue in fatal_issues:
-                    console.print(f"  • {issue}")
-                sys.exit(1)
-        else:
-            # Original detailed logging
-            logger.warning("System validation issues found:")
-            for issue in system_issues:
-                logger.warning(f"  • {issue}")
-
-            # Fatal issues (missing dependencies)
-            fatal_issues = [
-                issue
-                for issue in system_issues
-                if "Missing required dependency" in issue
-            ]
-            if fatal_issues:
-                logger.error("Cannot proceed due to missing dependencies.")
-                sys.exit(1)
+    if check_system:
+        validate_runtime(will_use_consolidated_formatter)
 
     # Validate video file
     if not will_use_consolidated_formatter:
@@ -574,11 +606,7 @@ def validate_inputs(
             )
     else:
         error_msg = f"Video validation failed: {video_validation['metadata']['error']}"
-        if will_use_consolidated_formatter:
-            console.print(f"[red]Error:[/red] {error_msg}")
-        else:
-            logger.error(error_msg)
-        sys.exit(1)
+        raise ValidationError(error_msg)
 
     return video_validation
 
@@ -608,7 +636,7 @@ def _apply_logging_overrides(config: Config, cli_args: dict) -> None:
         config.logging.level = LogLevel.DEBUG
     elif cli_args["quiet"]:
         config.logging.level = LogLevel.WARNING
-    else:
+    elif cli_args["log_level"]:
         config.logging.level = LogLevel(cli_args["log_level"])
 
     # Structured output override

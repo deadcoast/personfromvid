@@ -51,7 +51,9 @@ class ProcessingContext:
 
         # Initialize TempManager with config
         # We must cast self to object to bypass frozen=True restriction
-        temp_manager = TempManager(str(self.video_path), self.config)
+        temp_manager = TempManager(
+            str(self.video_path), self.config, output_directory=self.output_directory
+        )
         temp_manager.create_temp_structure()
         object.__setattr__(self, "temp_manager", temp_manager)
 
