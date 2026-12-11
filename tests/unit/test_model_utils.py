@@ -14,37 +14,21 @@ from milktk.models.model_configs import ModelConfigs
 class TestVerifyFileIntegrity:
     """Tests for verify_file_integrity function."""
 
-    def test_verify_correct_hash(self):
+    def test_verify_correct_hash(self, tmp_path):
         """Test that correct hash verification passes."""
-        with tempfile.NamedTemporaryFile(delete=False) as temp_file:
-            test_content = b"test file content"
-            temp_file.write(test_content)
-            temp_file.flush()
+        test_content = b"test file content"
+        model_file = tmp_path / "model.bin"
+        model_file.write_bytes(test_content)
+        expected_hash = hashlib.sha256(test_content).hexdigest()
 
-            # Calculate expected hash
-            expected_hash = hashlib.sha256(test_content).hexdigest()
+        assert model_utils.verify_file_integrity(model_file, expected_hash) is True
 
-            try:
-                result = model_utils.verify_file_integrity(Path(temp_file.name), expected_hash)
-                assert result is True
-            finally:
-                Path(temp_file.name).unlink()
-
-    def test_verify_incorrect_hash(self):
+    def test_verify_incorrect_hash(self, tmp_path):
         """Test that incorrect hash verification fails."""
-        with tempfile.NamedTemporaryFile(delete=False) as temp_file:
-            test_content = b"test file content"
-            temp_file.write(test_content)
-            temp_file.flush()
+        model_file = tmp_path / "model.bin"
+        model_file.write_bytes(b"test file content")
 
-            # Use wrong hash
-            wrong_hash = "0" * 64
-
-            try:
-                result = model_utils.verify_file_integrity(Path(temp_file.name), wrong_hash)
-                assert result is False
-            finally:
-                Path(temp_file.name).unlink()
+        assert model_utils.verify_file_integrity(model_file, "0" * 64) is False
 
     def test_verify_nonexistent_file(self):
         """Test that nonexistent file verification fails."""

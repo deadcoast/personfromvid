@@ -6,6 +6,7 @@ including CLI integration, configuration flow, and actual output validation.
 
 import json
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -65,7 +66,7 @@ class TestFixedRatioCropIntegration:
         """Test that --crop-ratio parameter is properly integrated in CLI."""
         # Test help output includes the parameter
         result = subprocess.run(
-            ["python", "-m", "milktk", "--help"],
+            [sys.executable, "-m", "milktk", "--help"],
             capture_output=True, text=True, cwd=Path.cwd()
         )
         assert result.returncode == 0
@@ -81,7 +82,7 @@ class TestFixedRatioCropIntegration:
 
         # This should succeed - crop-ratio now automatically enables cropping
         result = subprocess.run(
-            ["python", "-m", "milktk", str(test_video), "--crop-ratio", "1:1", "--help"],
+            [sys.executable, "-m", "milktk", str(test_video), "--crop-ratio", "1:1", "--help"],
             capture_output=True, text=True, cwd=Path.cwd()
         )
         # Using --help to avoid actually processing video in test, just verify CLI parsing works
@@ -98,7 +99,7 @@ class TestFixedRatioCropIntegration:
 
         # Test that crop-ratio any is accepted by CLI parsing
         result = subprocess.run(
-            ["python", "-m", "milktk", str(test_video), "--crop-ratio", "any", "--help"],
+            [sys.executable, "-m", "milktk", str(test_video), "--crop-ratio", "any", "--help"],
             capture_output=True, text=True, cwd=Path.cwd()
         )
         # Using --help to avoid actually processing video in test, just verify CLI parsing works

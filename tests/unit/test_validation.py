@@ -222,10 +222,11 @@ class TestValidateOutputPath:
 
     def test_create_directory_error(self):
         """Test handling of directory creation errors."""
-        output_path = Path("/invalid/path/that/cannot/be/created")
+        output_path = self.temp_dir / "missing" / "output"
 
-        with pytest.raises(ValidationError, match="Cannot create output directory"):
-            validate_output_path(output_path, create_if_missing=True)
+        with patch.object(Path, 'mkdir', side_effect=PermissionError("Access denied")):
+            with pytest.raises(ValidationError, match="Cannot create output directory"):
+                validate_output_path(output_path, create_if_missing=True)
 
     def test_string_path_conversion(self):
         """Test that string paths are converted to Path objects."""

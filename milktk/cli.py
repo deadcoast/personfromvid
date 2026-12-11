@@ -247,7 +247,7 @@ def main(
         # Generate widescreen crops with 16:9 aspect ratio
         milktk video.mp4 --crop-ratio 16:9 --output-dir ./widescreen_crops
 
-        # Generate portrait crops with custom padding
+        # Generate standard 4:3 crops with custom padding
         milktk video.mp4 --crop-ratio 4:3 --crop-padding 0.3
 
         # Generate variable aspect ratio crops (preserve natural proportions)
@@ -287,9 +287,9 @@ def main(
             jobs = [VideoJob(video_path, destination)]
 
         if dry_run:
-            console.print(f"Found {len(jobs)} video(s). No files will be created.")
+            click.echo(f"Found {len(jobs)} video(s). No files will be created.")
             for job in jobs:
-                console.print(f"{job.video_path} -> {job.output_directory}", markup=False)
+                click.echo(f"{job.video_path} -> {job.output_directory}")
             return
 
         # Load configuration once, applying the directory extraction defaults.

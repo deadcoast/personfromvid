@@ -75,10 +75,10 @@ gpu = [
 milktk = "milktk.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/codeprimate/personfromvid"
-Documentation = "https://github.com/codeprimate/personfromvid/docs"
-Repository = "https://github.com/codeprimate/personfromvid"
-Issues = "https://github.com/codeprimate/personfromvid/issues"
+Homepage = "https://github.com/deadcoast/personfromvid"
+Documentation = "https://github.com/deadcoast/personfromvid/tree/main/docs"
+Repository = "https://github.com/deadcoast/personfromvid"
+Issues = "https://github.com/deadcoast/personfromvid/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -146,7 +146,8 @@ ignore = [
     "E501",   # line length handled by black
     "TID252", # keep relative imports in package
     "UP006",  # List/Dict/Tuple in annotations acceptable
-    "UP007",  # Optional[X] acceptable
+    "UP007",  # Union[X, Y] acceptable
+    "UP045",  # Optional[X] acceptable (split from UP007)
     "UP035",  # Dict/List/Tuple from typing acceptable
     # Optional: enable incrementally for style modernization
     "PTH",    # Path.open() / pathlib (many call sites)
@@ -155,7 +156,6 @@ ignore = [
     "UP015",  # open mode params
     "UP024",  # OSError aliases
     "UP037",  # quoted type annotations
-    "UP038",  # isinstance(X | Y)
     "N806",   # variable naming in function
     "N812",   # import alias naming
 ]

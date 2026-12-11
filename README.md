@@ -1,14 +1,19 @@
 # milktk
 
-[![PyPI version](https://badge.fury.io/py/milktk.svg)](https://badge.fury.io/py/milktk) [![Python versions](https://img.shields.io/pypi/pyversions/milktk.svg)](https://pypi.org/project/milktk) [![License: GPL-3.0-or-later](https://img.shields.io/pypi/l/milktk.svg)](https://github.com/personfromvid/personfromvid/blob/main/LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml) · [License](LICENSE)
 
 AI-powered video frame extraction and pose categorization tool designed for creating high-quality training datasets. Analyzes video files to identify and extract consistent, well-posed frames containing people - perfect for LoRA training, face datasets, and machine learning applications.
+
+This is the `milktk` fork of the [upstream project by codeprimate](https://github.com/codeprimate/personfromvid).
+The Python package and command are named `milktk`; the fork's GitHub repository remains
+[deadcoast/personfromvid](https://github.com/deadcoast/personfromvid). The original copyright
+notice is retained in [LICENSE](LICENSE).
 
 ## Features
 
 ### 🎯 Dataset Creation Focused
-- 📐 **Consistent Crop Formats**: Generate uniform square (1:1), portrait (4:3), or widescreen (16:9) crops perfect for ML training
-- ✨ **AI-Powered Face Restoration**: GFPGAN enhancement automatically improves face quality in your dataset
+- 📐 **Consistent Crop Formats**: Generate uniform square (1:1), standard (4:3), or widescreen (16:9) crops for ML training
+- ✨ **AI-Powered Face Restoration**: Optional GFPGAN enhancement for extracted face crops
 - 🔄 **Resumable Batch Processing**: Process hundreds of videos reliably - interruptions automatically resume where they left off
 - 📊 **Quality-Filtered Output**: Only saves high-quality, well-posed frames using advanced blur, brightness, and contrast metrics
 
@@ -19,10 +24,10 @@ AI-powered video frame extraction and pose categorization tool designed for crea
 - 👤 **Head Orientation Analysis**: Classifies head directions into 9 cardinal orientations (front, profile, looking up/down, etc.)
 
 ### ⚡ Performance & Workflow
-- 🚀 **GPU Acceleration**: Optional CUDA/MPS support for significantly faster processing of large datasets
+- 🚀 **GPU Acceleration**: Optional CUDA support for processing large datasets
 - 🧠 **Smart Frame Selection**: Keyframe detection, temporal sampling, and deduplication ensure diverse, high-quality results
 - 📊 **Rich Progress Tracking**: Modern console interface with real-time progress displays
-- ⚙️ **Highly Configurable**: Extensive configuration options via CLI, YAML files, or environment variables
+- ⚙️ **Highly Configurable**: Extensive configuration options via CLI and YAML or JSON files
 
 ## Installation
 
@@ -52,16 +57,9 @@ choco install ffmpeg  # Using Chocolatey
 
 ### Install milktk
 
-#### From PyPI
-The recommended way to install is via `pip`:
+Install this fork from source. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone and sync:
 ```bash
-pip install milktk
-```
-
-#### From Source
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone and sync:
-```bash
-git clone https://github.com/personfromvid/personfromvid.git milktk
+git clone https://github.com/deadcoast/personfromvid.git milktk
 cd milktk
 uv sync
 ```
@@ -155,7 +153,7 @@ milktk video.mp4 --crop-ratio 1:1 --face-restoration
 # Specific resolution
 milktk video.mp4 --crop-ratio 1:1 --face-restoration --resize 512 --output-dir ./dataset
 
-# Portrait-oriented crops with enhanced faces
+# Standard 4:3 crops with enhanced faces
 milktk video.mp4 --crop-ratio 4:3 --face-restoration --resize 768
 
 # Batch processing multiple videos to the same dataset directory
@@ -224,7 +222,7 @@ milktk video.mp4 \
 **Crop Ratio Options:**
 - **`1:1`** (square): Most common for ML training, ensures consistent dimensions
 - **`16:9`** (widescreen): Good for cinematic shots, wider context
-- **`4:3`** (portrait): Better for full-body poses, traditional aspect ratio
+- **`4:3`** (landscape): Traditional width-to-height aspect ratio
 - **`any`**: Preserves natural proportions while applying padding
 - **Omit `--crop-ratio`**: Single-file mode uses full frames plus face crops; directory mode defaults to person crops with natural proportions plus face crops, unless configured otherwise.
 
@@ -402,7 +400,7 @@ my_dataset/
 
 ## Configuration
 
-milktk can be configured via a YAML file, environment variables, or command-line arguments.
+milktk can be configured via a YAML or JSON file, or command-line arguments.
 
 ### Configuration File
 
@@ -533,7 +531,7 @@ milktk video.mp4 --config config.yaml
 
 ```bash
 # Clone repository
-git clone https://github.com/personfromvid/personfromvid.git milktk
+git clone https://github.com/deadcoast/personfromvid.git milktk
 cd milktk
 
 # Install dependencies (creates .venv, uses uv.lock)

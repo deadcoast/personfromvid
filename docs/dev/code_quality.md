@@ -1,5 +1,9 @@
 # Code Quality Analysis
 
+> Historical upstream snapshot. The counts and conclusions below were inherited
+> and are not the current status of this fork. See the
+> [milktk rename review](milktk-rename-review.md) for the latest recorded checks.
+
 This document summarizes the results of running `black`, `ruff`, `mypy`, and `pytest` on the `milktk/` codebase.
 
 ## 1. Code Formatting (`black`)
@@ -93,4 +97,4 @@ TOTAL                                              8132   2373    71%
 2.  **Increase Test Coverage**: Write tests for CLI functionality and output formatting utilities.
 3.  **Address Type Annotations**: Add missing type annotations to improve code maintainability and IDE support.
 
-The codebase shows significant improvement in formatting consistency and linting compliance, with good test coverage and stability. The primary focus should be on addressing the type safety issues revealed by `mypy`. 
+The codebase shows significant improvement in formatting consistency and linting compliance, with good test coverage and stability. The primary focus should be on addressing the type safety issues revealed by `mypy`.

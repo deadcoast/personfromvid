@@ -23,14 +23,10 @@ class TestVideoProcessor:
         test_file = tmp_path / "test.mp4"
         test_file.write_bytes(b"")
 
-        # Make it unreadable (this test may not work on all systems)
-        try:
-            test_file.chmod(0o000)
+        # Exercise the read failure without relying on Unix permission semantics.
+        with patch('builtins.open', side_effect=PermissionError("Access denied")):
             with pytest.raises(VideoProcessingError, match="Cannot read video file"):
                 VideoProcessor(str(test_file))
-        finally:
-            # Restore permissions for cleanup
-            test_file.chmod(0o644)
 
     @patch('ffmpeg.probe')
     def test_extract_metadata_success(self, mock_probe, tmp_path):

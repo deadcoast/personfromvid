@@ -4,6 +4,7 @@ This package provides tools for analyzing video files to extract and categorize
 high-quality frames containing people in specific poses and head orientations.
 """
 
+from importlib import metadata
 from pathlib import Path
 
 # Public API exports - moved here to fix E402
@@ -13,26 +14,29 @@ from .utils.logging import get_logger, setup_logging
 
 
 def _get_version() -> str:
-    """Get version from pyproject.toml file."""
+    """Use installed metadata, falling back to an uninstalled source checkout."""
+    try:
+        return metadata.version("milktk")
+    except metadata.PackageNotFoundError:
+        pass
+
     try:
         try:
             import tomllib
         except ImportError:
             import tomli as tomllib
 
-        # Get the project root directory (parent of milktk package)
-        project_root = Path(__file__).parent.parent
-        pyproject_path = project_root / "pyproject.toml"
-
-        if pyproject_path.exists():
-            with pyproject_path.open("rb") as f:
-                pyproject = tomllib.load(f)
-            return pyproject["project"]["version"]
-    except Exception:
+        pyproject_path = Path(__file__).parent.parent / "pyproject.toml"
+        with pyproject_path.open("rb") as f:
+            project = tomllib.load(f).get("project", {})
+        if isinstance(project, dict) and project.get("name") == "milktk":
+            source_version = project.get("version")
+            if isinstance(source_version, str) and source_version.strip():
+                return source_version
+    except (ImportError, OSError, ValueError):
         pass
 
-    # Fallback version if we can't read from pyproject.toml
-    return "1.0.1"
+    return "0+unknown"
 
 
 __version__ = _get_version()

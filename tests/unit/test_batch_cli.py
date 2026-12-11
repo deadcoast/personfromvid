@@ -210,6 +210,25 @@ def test_output_route_is_stable_when_other_inputs_are_added(tmp_path, cli_bounda
     assert first_call.args[1] == destination
 
 
+def test_dry_run_keeps_long_routes_on_one_line(tmp_path, cli_boundary, monkeypatch):
+    video = make_video(tmp_path / "a long source directory with spaces", "a long clip name.mp4")
+    output = tmp_path / "a long destination directory with spaces"
+    monkeypatch.setattr(cli, "console", Console(width=40, force_terminal=False))
+
+    result = cli_boundary.runner.invoke(
+        cli.main, [str(video.parent), "--output-dir", str(output), "--dry-run"]
+    )
+
+    assert result.exit_code == 0, result.output
+    routes = [line for line in result.output.splitlines() if " -> " in line]
+    assert len(routes) == 1
+    source, destination = routes[0].split(" -> ")
+    assert source == str(video)
+    assert Path(destination).parent == output
+    assert Path(destination).name.startswith(video.name + "-")
+    assert not output.exists()
+
+
 def test_single_file_keeps_existing_output_and_crop_defaults(tmp_path, cli_boundary):
     video = make_video(tmp_path)
 
