@@ -9,12 +9,12 @@ import cv2
 import numpy as np
 import pytest
 
-from personfromvid.analysis.quality_assessor import (
+from milktk.analysis.quality_assessor import (
     QualityAssessor,
     create_quality_assessor,
 )
-from personfromvid.data.detection_results import QualityMetrics
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.data.detection_results import QualityMetrics
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
 
 class TestQualityAssessor:

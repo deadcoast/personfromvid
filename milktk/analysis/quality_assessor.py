@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, List, Tuple
 import cv2
 import numpy as np
 
-from personfromvid.utils.logging import get_logger
+from milktk.utils.logging import get_logger
 
 from ..data.detection_results import QualityMetrics
 

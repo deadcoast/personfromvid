@@ -21,7 +21,7 @@ def main():
         "build",
         "dist",
         "htmlcov",
-        "personfromvid.egg-info",
+        "milktk.egg-info",
         ".pytest_cache",
         ".mypy_cache",
         ".ruff_cache"

@@ -7,17 +7,17 @@ features and separation of scoring from selection logic.
 from pathlib import Path
 from unittest.mock import Mock
 
-from personfromvid.analysis.frame_selector import (
+from milktk.analysis.frame_selector import (
     FrameSelector,
     SelectionCriteria,
 )
-from personfromvid.data.detection_results import (
+from milktk.data.detection_results import (
     FaceDetection,
     HeadPoseResult,
     PoseDetection,
     QualityMetrics,
 )
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
 
 def create_test_frame(

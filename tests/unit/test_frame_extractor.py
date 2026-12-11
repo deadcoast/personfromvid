@@ -8,19 +8,19 @@ import cv2
 import numpy as np
 import pytest
 
-from personfromvid.core.frame_extractor import (
+from milktk.core.frame_extractor import (
     ExtractionMethod,
     FrameCandidate,
     FrameExtractor,
 )
-from personfromvid.data import (
+from milktk.data import (
     FrameData,
     FrameExtractionConfig,
     ImageProperties,
     SourceInfo,
     VideoMetadata,
 )
-from personfromvid.utils.exceptions import VideoProcessingError
+from milktk.utils.exceptions import VideoProcessingError
 
 
 @pytest.fixture

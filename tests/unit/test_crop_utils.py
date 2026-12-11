@@ -2,7 +2,7 @@
 
 import pytest
 
-from personfromvid.output.crop_utils import (
+from milktk.output.crop_utils import (
     calculate_fixed_aspect_ratio_bbox,
     normalize_bbox,
     parse_aspect_ratio,

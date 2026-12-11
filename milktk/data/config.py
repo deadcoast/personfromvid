@@ -1,4 +1,4 @@
-"""Configuration management for Person From Vid.
+"""Configuration management for milktk.
 
 This module defines configuration classes and default settings for the video processing
 pipeline, with support for environment variable overrides and validation.
@@ -531,7 +531,7 @@ class StorageConfig(BaseModel):
     """Configuration for storage and caching."""
 
     cache_directory: Path = Field(
-        default_factory=lambda: Path(user_cache_dir("personfromvid", "codeprimate")),
+        default_factory=lambda: Path(user_cache_dir("milktk", "codeprimate")),
         description="Directory for model and data caching",
     )
     temp_directory: Optional[Path] = Field(
@@ -655,7 +655,7 @@ class Config(BaseModel):
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
 
     model_config = ConfigDict(
-        env_prefix="PERSONFROMVID_",
+        env_prefix="MILKTK_",
         env_nested_delimiter="__",
         validate_assignment=True,
         arbitrary_types_allowed=True,

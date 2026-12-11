@@ -1,4 +1,4 @@
-"""Output generation components for Person From Vid.
+"""Output generation components for milktk.
 
 This module provides classes for generating high-quality output images
 with standardized naming conventions.

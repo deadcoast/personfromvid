@@ -1,19 +1,19 @@
-# Person From Vid - Architecture Documentation
+# milktk - Architecture Documentation
 
 ## Overview
 
-This document provides a detailed technical overview of the Person From Vid architecture, including the processing pipeline, core domain objects, and project structure.
+This document provides a detailed technical overview of the milktk architecture, including the processing pipeline, core domain objects, and project structure.
 
 ## Project Structure
 
 ```
-personfromvid/
+milktk/
 ├── docs/                             # Documentation
 │   └── dev/                          # Development documentation
 │       ├── architecture.md           # This file - system architecture
 │       ├── code_quality.md           # Code quality guidelines
 │       └── publishing.md             # PyPI publishing guide
-├── personfromvid/                    # Main package directory
+├── milktk/                    # Main package directory
 │   ├── __init__.py                   # Package initialization
 │   ├── __main__.py                   # Main executable entry point
 │   ├── cli.py                        # Command-line interface entry point
@@ -634,19 +634,19 @@ def display_final_summary(results: ProcessingResult) -> None
 ### Exception Hierarchy
 
 ```python
-class PersonFromVidError(Exception):
-    """Base exception for all Person From Vid errors"""
+class MilktkError(Exception):
+    """Base exception for all milktk errors"""
 
-class ConfigurationError(PersonFromVidError):
+class ConfigurationError(MilktkError):
     """Configuration-related errors"""
 
-class VideoProcessingError(PersonFromVidError):
+class VideoProcessingError(MilktkError):
     """Base for video processing errors"""
 
 class FrameExtractionError(VideoProcessingError):
     """Frame extraction failures"""
 
-class ModelError(PersonFromVidError):
+class ModelError(MilktkError):
     """Base for AI model errors"""
 
 class ModelNotFoundError(ModelError):
@@ -658,13 +658,13 @@ class ModelDownloadError(ModelError):
 class ModelInferenceError(ModelError):
     """Model inference failures"""
 
-class AnalysisError(PersonFromVidError):
+class AnalysisError(MilktkError):
     """Base for analysis errors"""
 
 class QualityAssessmentError(AnalysisError):
     """Quality assessment failures"""
 
-class StateManagementError(PersonFromVidError):
+class StateManagementError(MilktkError):
     """Base for state management errors"""
 
 class StateLoadError(StateManagementError):
@@ -673,7 +673,7 @@ class StateLoadError(StateManagementError):
 class StateSaveError(StateManagementError):
     """State saving failures"""
 
-class OutputError(PersonFromVidError):
+class OutputError(MilktkError):
     """Base for output generation errors"""
 
 class ImageWriteError(OutputError):
@@ -698,4 +698,4 @@ When restarting processing on a previously interrupted video:
 3. **Partial Progress**: Continue from within partially completed steps
 4. **Model Consistency**: Ensure same model versions are used
 
-This architecture provides a robust, modular, and maintainable foundation for the Person From Vid package, with clear separation of concerns and comprehensive error handling.
+This architecture provides a robust, modular, and maintainable foundation for the milktk package, with clear separation of concerns and comprehensive error handling.

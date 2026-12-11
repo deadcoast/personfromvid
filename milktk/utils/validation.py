@@ -1,4 +1,4 @@
-"""Input validation utilities for Person From Vid.
+"""Input validation utilities for milktk.
 
 This module provides validation functions for video files, paths, and system
 requirements to ensure proper input handling throughout the pipeline.

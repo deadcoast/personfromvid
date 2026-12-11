@@ -48,7 +48,7 @@ The current implementation in `ImageWriter._crop_region()` applies Lanczos upsca
 This implementation follows the established patterns in the codebase and integrates seamlessly with existing systems:
 
 1. **Model Configuration**: Add Real-ESRGAN model metadata to `ModelConfigs` class using existing `ModelMetadata` pattern
-2. **Face Restorer Class**: Create `FaceRestorer` class in `personfromvid/models/face_restorer.py` following `FaceDetector` architecture patterns
+2. **Face Restorer Class**: Create `FaceRestorer` class in `milktk/models/face_restorer.py` following `FaceDetector` architecture patterns
 3. **Pipeline Integration**: Modify `ImageWriter._crop_region()` method to conditionally apply face restoration with strength blending
 4. **Configuration Extension**: Add `face_restoration_enabled` and `face_restoration_strength` to `OutputImageConfig` class
 5. **CLI Integration**: Add `--face-restoration/--no-face-restoration` and `--face-restoration-strength` flags to existing CLI argument structure
@@ -57,11 +57,11 @@ This implementation follows the established patterns in the codebase and integra
 ### Affected Components
 
 #### Code Areas Requiring Modification
-- `personfromvid/models/model_configs.py`: Add `REALESRGAN_X4PLUS` model configuration
-- `personfromvid/models/face_restorer.py`: New FaceRestorer class for Real-ESRGAN inference (create new file)
-- `personfromvid/output/image_writer.py`: Modify `_crop_region()` method to integrate face restoration
-- `personfromvid/data/config.py`: Add `face_restoration_enabled` field to `OutputImageConfig`
-- `personfromvid/cli.py`: Add `--face-restoration/--no-face-restoration` CLI argument
+- `milktk/models/model_configs.py`: Add `REALESRGAN_X4PLUS` model configuration
+- `milktk/models/face_restorer.py`: New FaceRestorer class for Real-ESRGAN inference (create new file)
+- `milktk/output/image_writer.py`: Modify `_crop_region()` method to integrate face restoration
+- `milktk/data/config.py`: Add `face_restoration_enabled` field to `OutputImageConfig`
+- `milktk/cli.py`: Add `--face-restoration/--no-face-restoration` CLI argument
 - `requirements.txt`: Add `realesrgan` and related dependencies
 
 #### Integration Points
@@ -97,7 +97,7 @@ This implementation follows the established patterns in the codebase and integra
 ## Implementation Tasks
 
 - [ ] **Model Configuration**: Add Real-ESRGAN model to `ModelConfigs.REALESRGAN_X4PLUS` with proper metadata
-- [ ] **FaceRestorer Class**: Create `personfromvid/models/face_restorer.py` with Real-ESRGAN inference
+- [ ] **FaceRestorer Class**: Create `milktk/models/face_restorer.py` with Real-ESRGAN inference
 - [ ] **Model Loading**: Implement device-aware model loading (CPU/GPU) following existing patterns
 - [ ] **Inference Pipeline**: Implement 4x upscale and intelligent downscaling logic
 - [ ] **Configuration**: Add `face_restoration_enabled` and `face_restoration_strength` to `OutputImageConfig` with validation

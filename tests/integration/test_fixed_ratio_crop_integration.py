@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from personfromvid.core.pipeline import ProcessingPipeline
-from personfromvid.data import ProcessingContext
-from personfromvid.data.config import load_config
+from milktk.core.pipeline import ProcessingPipeline
+from milktk.data import ProcessingContext
+from milktk.data.config import load_config
 
 
 class TestFixedRatioCropIntegration:
@@ -65,7 +65,7 @@ class TestFixedRatioCropIntegration:
         """Test that --crop-ratio parameter is properly integrated in CLI."""
         # Test help output includes the parameter
         result = subprocess.run(
-            ["python", "-m", "personfromvid", "--help"],
+            ["python", "-m", "milktk", "--help"],
             capture_output=True, text=True, cwd=Path.cwd()
         )
         assert result.returncode == 0
@@ -81,7 +81,7 @@ class TestFixedRatioCropIntegration:
 
         # This should succeed - crop-ratio now automatically enables cropping
         result = subprocess.run(
-            ["python", "-m", "personfromvid", str(test_video), "--crop-ratio", "1:1", "--help"],
+            ["python", "-m", "milktk", str(test_video), "--crop-ratio", "1:1", "--help"],
             capture_output=True, text=True, cwd=Path.cwd()
         )
         # Using --help to avoid actually processing video in test, just verify CLI parsing works
@@ -98,7 +98,7 @@ class TestFixedRatioCropIntegration:
 
         # Test that crop-ratio any is accepted by CLI parsing
         result = subprocess.run(
-            ["python", "-m", "personfromvid", str(test_video), "--crop-ratio", "any", "--help"],
+            ["python", "-m", "milktk", str(test_video), "--crop-ratio", "any", "--help"],
             capture_output=True, text=True, cwd=Path.cwd()
         )
         # Using --help to avoid actually processing video in test, just verify CLI parsing works

@@ -6,15 +6,15 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from personfromvid.data.config import Config
-from personfromvid.data.detection_results import FaceDetection
-from personfromvid.models.face_detector import (
+from milktk.data.config import Config
+from milktk.data.detection_results import FaceDetection
+from milktk.models.face_detector import (
     DEFAULT_CONFIDENCE_THRESHOLD,
     FaceDetector,
     create_face_detector,
 )
-from personfromvid.models.model_configs import ModelFormat
-from personfromvid.utils.exceptions import FaceDetectionError
+from milktk.models.model_configs import ModelFormat
+from milktk.utils.exceptions import FaceDetectionError
 
 # Test constants to reduce duplication
 TEST_FACE_MODEL = "scrfd_10g"  # Use actual model name from config
@@ -40,8 +40,8 @@ class TestFaceDetector:
         self.mock_model_manager = Mock()
         self.mock_model_manager.ensure_model_available.return_value = Path("/mock/path/model.onnx")
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_init_success(self, mock_get_manager, mock_get_model):
         """Test successful FaceDetector initialization."""
         mock_get_model.return_value = self.mock_model_config
@@ -56,7 +56,7 @@ class TestFaceDetector:
         mock_get_model.assert_called_once_with(TEST_FACE_MODEL)
         mock_get_manager.assert_called_once()
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
     def test_init_unknown_model(self, mock_get_model):
         """Test initialization with unknown model."""
         mock_get_model.return_value = None
@@ -64,8 +64,8 @@ class TestFaceDetector:
         with pytest.raises(FaceDetectionError, match="Unknown face detection model"):
             FaceDetector("unknown_model")
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_init_unsupported_device(self, mock_get_manager, mock_get_model):
         """Test initialization with unsupported device."""
         mock_config = Mock()
@@ -78,8 +78,8 @@ class TestFaceDetector:
 
     def test_resolve_device_auto_with_cuda(self):
         """Test device resolution with CUDA available."""
-        with patch('personfromvid.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
-             patch('personfromvid.models.face_detector.get_model_manager') as mock_get_manager, \
+        with patch('milktk.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
+             patch('milktk.models.face_detector.get_model_manager') as mock_get_manager, \
              patch('torch.cuda.is_available', return_value=True):
 
             mock_get_model.return_value = self.mock_model_config
@@ -90,8 +90,8 @@ class TestFaceDetector:
 
     def test_resolve_device_auto_without_cuda(self):
         """Test device resolution without CUDA."""
-        with patch('personfromvid.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
-             patch('personfromvid.models.face_detector.get_model_manager') as mock_get_manager, \
+        with patch('milktk.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
+             patch('milktk.models.face_detector.get_model_manager') as mock_get_manager, \
              patch('torch.cuda.is_available', return_value=False):
 
             mock_get_model.return_value = self.mock_model_config
@@ -100,8 +100,8 @@ class TestFaceDetector:
             detector = FaceDetector("TEST_FACE_MODEL", device="auto")
             assert detector.device == "cpu"
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     @patch('onnxruntime.InferenceSession')
     def test_load_onnx_model_success(self, mock_ort_session, mock_get_manager, mock_get_model):
         """Test successful ONNX model loading."""
@@ -131,8 +131,8 @@ class TestFaceDetector:
         assert detector._output_names == ["output1", "output2"]
         mock_ort_session.assert_called_once()
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_load_onnx_model_missing_dependency(self, mock_get_manager, mock_get_model):
         """Test ONNX model loading with missing onnxruntime."""
         mock_get_model.return_value = self.mock_model_config
@@ -144,8 +144,8 @@ class TestFaceDetector:
             with pytest.raises(FaceDetectionError, match="onnxruntime not installed"):
                 detector._load_model()
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     @patch('ultralytics.YOLO')
     def test_load_pytorch_yolo_model(self, mock_yolo, mock_get_manager, mock_get_model):
         """Test PyTorch YOLO model loading."""
@@ -167,8 +167,8 @@ class TestFaceDetector:
         assert detector._model is not None
         mock_yolo.assert_called_once()
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     @patch('onnxruntime.InferenceSession')
     def test_detect_faces_success(self, mock_ort_session, mock_get_manager, mock_get_model):
         """Test successful face detection."""
@@ -210,8 +210,8 @@ class TestFaceDetector:
         assert 190 <= x2 <= 210
         assert 190 <= y2 <= 210
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_detect_faces_empty_image(self, mock_get_manager, mock_get_model):
         """Test face detection with empty image."""
         mock_get_model.return_value = self.mock_model_config
@@ -222,8 +222,8 @@ class TestFaceDetector:
         with pytest.raises(FaceDetectionError, match="Input image is empty"):
             detector.detect_faces(np.array([]))
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     @patch('onnxruntime.InferenceSession')
     def test_detect_batch_success(self, mock_ort_session, mock_get_manager, mock_get_model):
         """Test successful batch face detection."""
@@ -259,8 +259,8 @@ class TestFaceDetector:
         assert len(batch_faces[0]) == 1
         assert len(batch_faces[1]) == 1
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_detect_batch_empty_list(self, mock_get_manager, mock_get_model):
         """Test batch detection with empty image list."""
         mock_get_model.return_value = self.mock_model_config
@@ -271,8 +271,8 @@ class TestFaceDetector:
 
         assert result == []
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_detect_batch_with_invalid_image(self, mock_get_manager, mock_get_model):
         """Test batch detection with invalid image in batch."""
         mock_get_model.return_value = self.mock_model_config
@@ -284,8 +284,8 @@ class TestFaceDetector:
         with pytest.raises(FaceDetectionError, match="Input image at index 1 is empty"):
             detector.detect_batch(images)
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_set_confidence_threshold(self, mock_get_manager, mock_get_model):
         """Test setting confidence threshold."""
         mock_get_model.return_value = self.mock_model_config
@@ -303,8 +303,8 @@ class TestFaceDetector:
         with pytest.raises(ValueError, match="Confidence threshold must be between"):
             detector.set_confidence_threshold(-0.1)
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_get_model_info(self, mock_get_manager, mock_get_model):
         """Test getting model information."""
         mock_get_model.return_value = self.mock_model_config
@@ -321,8 +321,8 @@ class TestFaceDetector:
 
     def test_validate_face_detection(self):
         """Test face detection validation."""
-        with patch('personfromvid.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
-             patch('personfromvid.models.face_detector.get_model_manager') as mock_get_manager:
+        with patch('milktk.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
+             patch('milktk.models.face_detector.get_model_manager') as mock_get_manager:
 
             mock_get_model.return_value = self.mock_model_config
             mock_get_manager.return_value = self.mock_model_manager
@@ -351,8 +351,8 @@ class TestFaceDetector:
 
     def test_preprocess_image(self):
         """Test image preprocessing."""
-        with patch('personfromvid.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
-             patch('personfromvid.models.face_detector.get_model_manager') as mock_get_manager:
+        with patch('milktk.models.face_detector.ModelConfigs.get_model') as mock_get_model, \
+             patch('milktk.models.face_detector.get_model_manager') as mock_get_manager:
 
             mock_get_model.return_value = self.mock_model_config
             mock_get_manager.return_value = self.mock_model_manager
@@ -528,8 +528,8 @@ class TestFaceDetector:
 class TestCreateFaceDetector:
     """Tests for create_face_detector factory function."""
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_default_models')
-    @patch('personfromvid.models.face_detector.FaceDetector')
+    @patch('milktk.models.face_detector.ModelConfigs.get_default_models')
+    @patch('milktk.models.face_detector.FaceDetector')
     def test_create_with_default_model(self, mock_face_detector, mock_get_defaults):
         """Test creating detector with default model."""
         mock_get_defaults.return_value = {"face_detection": "TEST_FACE_MODEL"}
@@ -541,7 +541,7 @@ class TestCreateFaceDetector:
         mock_face_detector.assert_called_once_with("TEST_FACE_MODEL", "auto", DEFAULT_CONFIDENCE_THRESHOLD, None)
         assert detector == mock_detector
 
-    @patch('personfromvid.models.face_detector.FaceDetector')
+    @patch('milktk.models.face_detector.FaceDetector')
     def test_create_with_custom_params(self, mock_face_detector):
         """Test creating detector with custom parameters."""
         mock_detector = Mock()
@@ -560,8 +560,8 @@ class TestCreateFaceDetector:
 class TestIntegrationScenarios:
     """Integration-like tests for common usage scenarios."""
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     @patch('onnxruntime.InferenceSession')
     def test_typical_pipeline_usage(self, mock_ort_session, mock_get_manager, mock_get_model):
         """Test typical usage in a processing pipeline."""
@@ -612,8 +612,8 @@ class TestIntegrationScenarios:
         single_faces = detector.detect_faces(test_images[0])
         assert len(single_faces) == 2
 
-    @patch('personfromvid.models.face_detector.ModelConfigs.get_model')
-    @patch('personfromvid.models.face_detector.get_model_manager')
+    @patch('milktk.models.face_detector.ModelConfigs.get_model')
+    @patch('milktk.models.face_detector.get_model_manager')
     def test_error_recovery_scenarios(self, mock_get_manager, mock_get_model):
         """Test error handling and recovery scenarios."""
         mock_model_config = Mock()

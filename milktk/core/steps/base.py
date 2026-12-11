@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
-from personfromvid.utils.exceptions import InterruptionError
+from milktk.utils.exceptions import InterruptionError
 
 if TYPE_CHECKING:
     from ..pipeline import ProcessingPipeline

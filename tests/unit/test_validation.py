@@ -8,11 +8,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from personfromvid.utils.exceptions import (
+from milktk.utils.exceptions import (
     ValidationError,
     VideoFileError,
 )
-from personfromvid.utils.validation import (
+from milktk.utils.validation import (
     MIN_DISK_SPACE_GB,
     MIN_PYTHON_VERSION,
     SUPPORTED_VIDEO_EXTENSIONS,
@@ -47,7 +47,7 @@ class TestValidateVideoFile:
         video_file = self.temp_dir / "test_video.mp4"
         video_file.write_text("fake video content" * 100)  # Make it non-empty
 
-        with patch('personfromvid.utils.validation._get_video_metadata_ffprobe') as mock_metadata:
+        with patch('milktk.utils.validation._get_video_metadata_ffprobe') as mock_metadata:
             mock_metadata.return_value = {
                 'duration': 120.0,
                 'width': 1920,
@@ -120,7 +120,7 @@ class TestValidateVideoFile:
         video_file = self.temp_dir / "test.mp4"
         video_file.write_text("fake content" * 100)
 
-        with patch('personfromvid.utils.validation._get_video_metadata_ffprobe') as mock_metadata:
+        with patch('milktk.utils.validation._get_video_metadata_ffprobe') as mock_metadata:
             mock_metadata.return_value = {}
 
             # Pass string path instead of Path object
@@ -134,7 +134,7 @@ class TestValidateVideoFile:
         video_file = self.temp_dir / "test.mp4"
         video_file.write_text("fake content" * 100)
 
-        with patch('personfromvid.utils.validation._get_video_metadata_ffprobe') as mock_metadata:
+        with patch('milktk.utils.validation._get_video_metadata_ffprobe') as mock_metadata:
             mock_metadata.side_effect = Exception("FFprobe failed")
 
             result = validate_video_file(video_file)
@@ -149,7 +149,7 @@ class TestValidateVideoFile:
         video_file.write_text("fake content" * 100)
 
         with patch('mimetypes.guess_type', return_value=('application/octet-stream', None)):
-            with patch('personfromvid.utils.validation._get_video_metadata_ffprobe', return_value={}):
+            with patch('milktk.utils.validation._get_video_metadata_ffprobe', return_value={}):
                 with pytest.warns(UserWarning, match="Unexpected MIME type"):
                     validate_video_file(video_file)
 
@@ -273,7 +273,7 @@ class TestValidateConfigValues:
             'batch_size': 8
         }
 
-        with patch('personfromvid.utils.validation.validate_model_path', return_value=True):
+        with patch('milktk.utils.validation.validate_model_path', return_value=True):
             issues = validate_config_values(config)
             assert len(issues) == 0
 
@@ -467,7 +467,7 @@ class TestPrivateFunctions:
 
     def test_get_video_metadata_ffprobe_success(self):
         """Test successful ffprobe metadata extraction."""
-        from personfromvid.utils.validation import _get_video_metadata_ffprobe
+        from milktk.utils.validation import _get_video_metadata_ffprobe
 
         video_file = self.temp_dir / "test.mp4"
         video_file.write_text("fake video")
@@ -485,7 +485,7 @@ class TestPrivateFunctions:
 
     def test_get_video_metadata_ffprobe_failure(self):
         """Test ffprobe failure handling."""
-        from personfromvid.utils.validation import _get_video_metadata_ffprobe
+        from milktk.utils.validation import _get_video_metadata_ffprobe
 
         video_file = self.temp_dir / "test.mp4"
         video_file.write_text("fake video")
@@ -498,7 +498,7 @@ class TestPrivateFunctions:
 
     def test_check_executable_found(self):
         """Test executable check when executable is found."""
-        from personfromvid.utils.validation import _check_executable
+        from milktk.utils.validation import _check_executable
 
         with patch('shutil.which', return_value='/usr/bin/ffmpeg'):
             result = _check_executable('ffmpeg')
@@ -506,7 +506,7 @@ class TestPrivateFunctions:
 
     def test_check_executable_not_found(self):
         """Test executable check when executable is not found."""
-        from personfromvid.utils.validation import _check_executable
+        from milktk.utils.validation import _check_executable
 
         with patch('shutil.which', return_value=None):
             result = _check_executable('nonexistent')
@@ -514,7 +514,7 @@ class TestPrivateFunctions:
 
     def test_check_gpu_availability_success(self):
         """Test GPU availability check success."""
-        from personfromvid.utils.validation import _check_gpu_availability
+        from milktk.utils.validation import _check_gpu_availability
 
         # Mock successful PyTorch CUDA detection
         with patch('torch.cuda.is_available', return_value=True), \
@@ -530,7 +530,7 @@ class TestPrivateFunctions:
 
     def test_check_gpu_availability_failure(self):
         """Test GPU availability check failure."""
-        from personfromvid.utils.validation import _check_gpu_availability
+        from milktk.utils.validation import _check_gpu_availability
 
         with patch('torch.cuda.is_available', return_value=False):
             gpu_info = _check_gpu_availability()

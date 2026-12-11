@@ -9,9 +9,9 @@ from unittest.mock import patch
 
 import pytest
 
-from personfromvid.core.state_manager import StateManager
-from personfromvid.data import Config, PipelineState, ProcessingContext, VideoMetadata
-from personfromvid.data.constants import get_pipeline_step_names
+from milktk.core.state_manager import StateManager
+from milktk.data import Config, PipelineState, ProcessingContext, VideoMetadata
+from milktk.data.constants import get_pipeline_step_names
 
 
 class TestProcessingContext:
@@ -40,7 +40,7 @@ class TestProcessingContext:
         """Create a ProcessingContext instance for testing."""
         output_dir = temp_video_file.parent / 'test_output'
 
-        with patch('personfromvid.core.temp_manager.TempManager') as MockTempManager:
+        with patch('milktk.core.temp_manager.TempManager') as MockTempManager:
             mock_instance = MockTempManager.return_value
             mock_instance.get_temp_path.return_value = Path('/tmp/fake_temp')
             mock_instance.get_frames_dir.return_value = Path('/tmp/fake_temp/frames')
@@ -152,7 +152,7 @@ class TestProcessingContext:
         assert not output_dir.exists()
 
         # Create context - should create output directory
-        with patch('personfromvid.core.temp_manager.TempManager'):
+        with patch('milktk.core.temp_manager.TempManager'):
             ProcessingContext(
                 video_path=temp_video_file,
                 video_base_name=temp_video_file.stem,
@@ -173,7 +173,7 @@ class TestProcessingContext:
         output_dir = Path('output')
 
         with pytest.raises(FileNotFoundError):
-            with patch('personfromvid.core.temp_manager.TempManager'):
+            with patch('milktk.core.temp_manager.TempManager'):
                 ProcessingContext(
                     video_path=invalid_path,
                     video_base_name='test',
@@ -189,7 +189,7 @@ class TestProcessingContext:
             output_dir = Path('output')
 
             with pytest.raises(ValueError, match="Video path is not a file"):
-                with patch('personfromvid.core.temp_manager.TempManager'):
+                with patch('milktk.core.temp_manager.TempManager'):
                     ProcessingContext(
                         video_path=dir_path,
                         video_base_name='test',

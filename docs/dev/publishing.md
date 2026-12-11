@@ -1,6 +1,6 @@
 # Publishing to PyPI
 
-This guide covers how to publish the `personfromvid` package to the Python Package Index (PyPI). The process is automated using a `Makefile` for simplicity and consistency.
+This guide covers how to publish the `milktk` package to the Python Package Index (PyPI). The process is automated using a `Makefile` for simplicity and consistency.
 
 ## Overview
 
@@ -18,7 +18,7 @@ After initial setup, each release follows the same simple workflow.
 - [ ] Commit version change: `git commit -m "Bump version to X.X.X"`
 - [ ] Create and push git tag: `git tag vX.X.X && git push origin main && git push origin vX.X.X`
 - [ ] Run publish command: `make publish`
-- [ ] Verify package published at [https://pypi.org/project/personfromvid/](https://pypi.org/project/personfromvid/)
+- [ ] Verify package published at [https://pypi.org/project/milktk/](https://pypi.org/project/milktk/)
 
 ## One-Time Setup
 
@@ -42,7 +42,7 @@ You need an account on PyPI to publish packages.
 2. **Generate an API token**:
    - Log in to your PyPI account
    - Navigate to "Account settings" → "API tokens"
-   - Create a new token (scope it to the `personfromvid` project if desired)
+   - Create a new token (scope it to the `milktk` project if desired)
    - **Important**: Copy the token immediately, as you cannot view it again
 
 ## Release Process
@@ -56,7 +56,7 @@ Increment the `version` number in `pyproject.toml`. PyPI does not allow overwrit
 ```toml
 # pyproject.toml
 [project]
-name = "personfromvid"
+name = "milktk"
 version = "1.0.1" # Example: changed from 1.0.0
 # ...
 ```

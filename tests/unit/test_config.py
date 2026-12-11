@@ -3,7 +3,7 @@
 
 import pytest
 
-from personfromvid.data.config import (
+from milktk.data.config import (
     DEFAULT_BATCH_SIZE,
     DEFAULT_CONFIDENCE_THRESHOLD,
     Config,
@@ -415,7 +415,7 @@ def test_config_environment_override():
     import os
 
     # Set environment variable
-    os.environ["PERSONFROMVID_MODELS__BATCH_SIZE"] = "16"
+    os.environ["MILKTK_MODELS__BATCH_SIZE"] = "16"
 
     try:
         # Note: This is a basic test - full env override testing would require
@@ -425,8 +425,8 @@ def test_config_environment_override():
         assert True  # Basic structure test passes
     finally:
         # Clean up
-        if "PERSONFROMVID_MODELS__BATCH_SIZE" in os.environ:
-            del os.environ["PERSONFROMVID_MODELS__BATCH_SIZE"]
+        if "MILKTK_MODELS__BATCH_SIZE" in os.environ:
+            del os.environ["MILKTK_MODELS__BATCH_SIZE"]
 
 
 def test_cache_directory_creation():
@@ -771,7 +771,7 @@ def test_face_restoration_config_integration():
 
 def test_face_restoration_config_custom_values():
     """Test Config with custom face restoration configuration values."""
-    from personfromvid.data.config import OutputConfig
+    from milktk.data.config import OutputConfig
 
     custom_image_config = OutputImageConfig(
         face_restoration_enabled=False,

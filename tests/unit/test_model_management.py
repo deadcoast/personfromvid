@@ -7,15 +7,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from personfromvid.data.config import DeviceType
-from personfromvid.models.model_configs import (
+from milktk.data.config import DeviceType
+from milktk.models.model_configs import (
     ModelConfigs,
     ModelFile,
     ModelMetadata,
     ModelProvider,
 )
-from personfromvid.models.model_manager import ModelManager, get_model_manager
-from personfromvid.utils.exceptions import ModelDownloadError, ModelNotFoundError
+from milktk.models.model_manager import ModelManager, get_model_manager
+from milktk.utils.exceptions import ModelDownloadError, ModelNotFoundError
 
 # Test constants to reduce duplication
 TEST_MODELS = {
@@ -124,7 +124,7 @@ class TestModelMetadata:
 
     def test_model_with_no_files_raises_error(self):
         """Test that models with no files raise appropriate errors."""
-        from personfromvid import __version__
+        from milktk import __version__
 
         # Create a model with no files
         empty_model = ModelMetadata(
@@ -193,7 +193,7 @@ class TestModelManager:
         with pytest.raises(ModelNotFoundError):
             self.model_manager.download_model("non_existent_model")
 
-    @patch('personfromvid.models.model_manager.requests.get')
+    @patch('milktk.models.model_manager.requests.get')
     def test_download_model_success(self, mock_requests):
         """Test successful model download."""
         # Setup mock responses using test constant
@@ -218,7 +218,7 @@ class TestModelManager:
         assert self.model_manager.is_model_cached(model_name)
         assert model_name in self.model_manager.list_cached_models()
 
-    @patch('personfromvid.models.model_manager.requests.get')
+    @patch('milktk.models.model_manager.requests.get')
     def test_download_model_failure_cleans_up(self, mock_requests):
         """Test that failed downloads clean up partial files."""
         model_name = TEST_MODELS["FACE_DETECTION"]
@@ -320,7 +320,7 @@ class TestModelManager:
 
 
 
-    @patch('personfromvid.models.model_manager.requests.get')
+    @patch('milktk.models.model_manager.requests.get')
     def test_download_from_url_no_content_length(self, mock_requests):
         """Test URL download when content-length header is missing."""
         mock_file = MagicMock()
@@ -399,7 +399,7 @@ class TestModelManager:
     def test_initialization_with_default_config(self):
         """Test ModelManager initialization with default config."""
         # Mock the default config path - need to patch the import within the function
-        with patch('personfromvid.data.config.get_default_config') as mock_config:
+        with patch('milktk.data.config.get_default_config') as mock_config:
             mock_config_obj = MagicMock()
             mock_config_obj.storage.cache_directory = self.temp_dir  # Use real temp dir
             mock_config.return_value = mock_config_obj

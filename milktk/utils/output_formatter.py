@@ -1,4 +1,4 @@
-"""Consolidated output formatter for Person From Vid.
+"""Consolidated output formatter for milktk.
 
 This module provides a clean, streamlined output format that eliminates
 duplicate content and excessive whitespace while maintaining clear progress
@@ -27,7 +27,7 @@ from rich.progress import (
 from ..data import ProcessingResult
 
 try:
-    from personfromvid import __version__
+    from milktk import __version__
 except ImportError:
     __version__ = "0.0.0"
 
@@ -103,7 +103,7 @@ class ConsolidatedFormatter:
         # Print minimal header
         filename = Path(video_path).name
         self.console.print(
-            f"\n🎬 Person From Vid v{__version__} - Processing: {filename}"
+            f"\n🎬 milktk v{__version__} - Processing: {filename}"
         )
 
         # System check (compact)

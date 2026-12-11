@@ -5,8 +5,8 @@ from unittest.mock import ANY, Mock, patch
 import numpy as np
 import pytest
 
-from personfromvid.data.config import OutputImageConfig
-from personfromvid.output.image_processor import ImageProcessor
+from milktk.data.config import OutputImageConfig
+from milktk.output.image_processor import ImageProcessor
 
 
 class TestImageProcessor:
@@ -136,7 +136,7 @@ class TestImageProcessor:
             expected_size = (1024, 1024)
             mock_pil_image.resize.assert_called_with(expected_size, ANY)
 
-    @patch('personfromvid.models.face_restorer.create_face_restorer')
+    @patch('milktk.models.face_restorer.create_face_restorer')
     def test_face_restoration_lazy_loading(self, mock_create_restorer, face_restoration_config):
         """Test face restorer lazy loading."""
         mock_restorer = Mock()
@@ -162,7 +162,7 @@ class TestImageProcessor:
         restorer = processor._get_face_restorer()
         assert restorer is None
 
-    @patch('personfromvid.models.face_restorer.create_face_restorer')
+    @patch('milktk.models.face_restorer.create_face_restorer')
     def test_face_restoration_initialization_failure(self, mock_create_restorer, face_restoration_config):
         """Test graceful handling of face restoration initialization failure."""
         mock_create_restorer.side_effect = Exception("Model loading failed")
@@ -173,7 +173,7 @@ class TestImageProcessor:
         assert restorer is None
         assert processor._face_restorer_initialized is True
 
-    @patch('personfromvid.models.face_restorer.create_face_restorer')
+    @patch('milktk.models.face_restorer.create_face_restorer')
     def test_face_restoration_applied(self, mock_create_restorer, face_restoration_config, small_test_image):
         """Test face restoration application."""
         mock_restorer = Mock()
@@ -190,7 +190,7 @@ class TestImageProcessor:
         assert np.array_equal(result, mock_restored_image)
         mock_restorer.restore_face.assert_called_once()
 
-    @patch('personfromvid.models.face_restorer.create_face_restorer')
+    @patch('milktk.models.face_restorer.create_face_restorer')
     def test_face_restoration_fallback(self, mock_create_restorer, face_restoration_config, small_test_image):
         """Test fallback to Lanczos when face restoration fails."""
         mock_restorer = Mock()

@@ -3,13 +3,13 @@
 import tempfile
 from pathlib import Path
 
-from personfromvid.data.detection_results import (
+from milktk.data.detection_results import (
     FaceDetection,
     HeadPoseResult,
     PoseDetection,
     QualityMetrics,
 )
-from personfromvid.data.frame_data import (
+from milktk.data.frame_data import (
     FrameData,
     ImageProperties,
     SelectionInfo,
@@ -360,7 +360,7 @@ class TestQualityMetrics:
 
     def test_quality_method_default(self):
         """Test default quality method is DIRECT."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         metrics = QualityMetrics(
             laplacian_variance=500.0,
@@ -374,7 +374,7 @@ class TestQualityMetrics:
 
     def test_quality_method_inferred(self):
         """Test quality method can be set to INFERRED."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         metrics = QualityMetrics(
             laplacian_variance=600.0,
@@ -389,7 +389,7 @@ class TestQualityMetrics:
 
     def test_quality_metrics_serialization(self):
         """Test QualityMetrics to_dict() includes method field."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         metrics = QualityMetrics(
             laplacian_variance=800.0,
@@ -415,7 +415,7 @@ class TestQualityMetrics:
 
     def test_quality_metrics_deserialization(self):
         """Test QualityMetrics from_dict() with method field."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         quality_dict = {
             "laplacian_variance": 700.0,
@@ -441,7 +441,7 @@ class TestQualityMetrics:
 
     def test_quality_metrics_backward_compatibility(self):
         """Test QualityMetrics from_dict() backward compatibility without method field."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         # Old format without method field
         quality_dict = {
@@ -463,7 +463,7 @@ class TestQualityMetrics:
 
     def test_quality_metrics_round_trip_serialization(self):
         """Test QualityMetrics round-trip serialization preserves all data."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         original = QualityMetrics(
             laplacian_variance=950.0,
@@ -492,7 +492,7 @@ class TestQualityMetrics:
 
     def test_invalid_quality_method_handling(self):
         """Test handling of invalid quality method values in deserialization."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         # Invalid method value
         quality_dict = {
@@ -517,21 +517,21 @@ class TestQualityMethod:
 
     def test_quality_method_values(self):
         """Test QualityMethod enum has expected values."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         assert QualityMethod.DIRECT.value == "direct"
         assert QualityMethod.INFERRED.value == "inferred"
 
     def test_quality_method_string_representation(self):
         """Test QualityMethod string representation."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         assert str(QualityMethod.DIRECT) == "direct"
         assert str(QualityMethod.INFERRED) == "inferred"
 
     def test_quality_method_enum_construction(self):
         """Test QualityMethod enum construction from values."""
-        from personfromvid.data.constants import QualityMethod
+        from milktk.data.constants import QualityMethod
 
         direct = QualityMethod("direct")
         inferred = QualityMethod("inferred")
@@ -541,7 +541,7 @@ class TestQualityMethod:
 
     def test_quality_method_import_availability(self):
         """Test QualityMethod is available from data package."""
-        from personfromvid.data import QualityMethod
+        from milktk.data import QualityMethod
 
         # Should be importable from main data package
         assert QualityMethod.DIRECT.value == "direct"
@@ -931,7 +931,7 @@ class TestFrameData:
 
     def test_persons_field_with_person_objects(self):
         """Test persons field with actual Person objects."""
-        from personfromvid.data.person import (
+        from milktk.data.person import (
             BodyUnknown,
             FaceUnknown,
             Person,
@@ -974,7 +974,7 @@ class TestFrameData:
 
     def test_persons_field_manipulation(self):
         """Test persons field can be manipulated after creation."""
-        from personfromvid.data.person import BodyUnknown, Person, PersonQuality
+        from milktk.data.person import BodyUnknown, Person, PersonQuality
 
         frame = FrameData(
             frame_id="manipulation_test",
@@ -1006,7 +1006,7 @@ class TestFrameData:
 
     def test_get_persons_method(self):
         """Test get_persons() method functionality."""
-        from personfromvid.data.person import (
+        from milktk.data.person import (
             BodyUnknown,
             FaceUnknown,
             Person,
@@ -1063,7 +1063,7 @@ class TestFrameData:
 
     def test_to_dict_with_persons(self):
         """Test FrameData.to_dict() includes persons field."""
-        from personfromvid.data.person import (
+        from milktk.data.person import (
             FaceUnknown,
             Person,
             PersonQuality,
@@ -1154,7 +1154,7 @@ class TestFrameData:
 
     def test_from_dict_with_persons(self):
         """Test FrameData.from_dict() reconstructs persons correctly."""
-        from personfromvid.data.person import (
+        from milktk.data.person import (
             FaceUnknown,
             Person,
             PersonQuality,

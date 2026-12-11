@@ -23,9 +23,9 @@ The implementation is divided into two phases to enable incremental delivery. Ph
 *Spec Reference: Technical Constraints - Configuration Validation*
 
 - [x] 1.1.1 **Modify validate_crop_ratio_format to accept "any" value**
-  - *Hint*: Similar to existing string validation in `personfromvid/data/config.py:442-479`, add early check for "any" before regex validation
+  - *Hint*: Similar to existing string validation in `milktk/data/config.py:442-479`, add early check for "any" before regex validation
   - *Consider*: Case insensitivity requirement means checking `v.lower() == "any"` before other validation logic
-  - *Files*: `personfromvid/data/config.py`, `tests/unit/test_config.py`
+  - *Files*: `milktk/data/config.py`, `tests/unit/test_config.py`
   - *Risk*: Could break existing aspect ratio parsing if not properly ordered before regex check
   - **APPROVED IMPLEMENTATION STRATEGY**:
     - **Code Changes**: Add case-insensitive "any" check after None validation, before regex
@@ -59,9 +59,9 @@ The implementation is divided into two phases to enable incremental delivery. Ph
 *Spec Reference: Functional Requirements - No Aspect Ratio Enforcement*
 
 - [x] 1.2.1 **Update expand_bbox_to_aspect_ratio method to handle "any" case**
-  - *Hint*: Current logic in `personfromvid/output/image_processor.py:85-120` checks `self.config.crop_ratio is not None`, add specific "any" handling
+  - *Hint*: Current logic in `milktk/output/image_processor.py:85-120` checks `self.config.crop_ratio is not None`, add specific "any" handling
   - *Consider*: "any" should skip `calculate_fixed_aspect_ratio_bbox` call but still apply padding
-  - *Files*: `personfromvid/output/image_processor.py`, `tests/unit/test_image_processor.py`
+  - *Files*: `milktk/output/image_processor.py`, `tests/unit/test_image_processor.py`
   - *Risk*: Logic order is critical - "any" check must occur after padding but before aspect ratio calculation
   - **APPROVED IMPLEMENTATION STRATEGY**:
     - **Logic Enhancement**: Add explicit check for `crop_ratio == "any"` after padding application
@@ -95,9 +95,9 @@ The implementation is divided into two phases to enable incremental delivery. Ph
 *Spec Reference: Technical Constraints - CLI Integration*
 
 - [x] 1.3.1 **Update --crop-ratio help text to document "any" option**
-  - *Hint*: Current help text in `personfromvid/cli.py:124-129` shows examples, add "any" to examples
+  - *Hint*: Current help text in `milktk/cli.py:124-129` shows examples, add "any" to examples
   - *Consider*: Help text should clearly distinguish "any" from fixed aspect ratios
-  - *Files*: `personfromvid/cli.py`, `tests/unit/test_cli.py`
+  - *Files*: `milktk/cli.py`, `tests/unit/test_cli.py`
   - *Risk*: Help text could become too verbose if not carefully worded
   - **APPROVED IMPLEMENTATION STRATEGY**:
     - **Help Text Enhancement**: Add "any" to examples in --crop-ratio help text

@@ -4,15 +4,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from personfromvid.analysis.person_selector import (
+from milktk.analysis.person_selector import (
     PersonCandidate,
     PersonSelection,
     PersonSelector,
 )
-from personfromvid.data.config import PersonSelectionCriteria
-from personfromvid.data.detection_results import FaceDetection, PoseDetection
-from personfromvid.data.frame_data import FrameData
-from personfromvid.data.person import Person, PersonQuality
+from milktk.data.config import PersonSelectionCriteria
+from milktk.data.detection_results import FaceDetection, PoseDetection
+from milktk.data.frame_data import FrameData
+from milktk.data.person import Person, PersonQuality
 
 
 class TestPersonCandidate:
@@ -359,7 +359,7 @@ class TestPersonSelector:
         """
         from pathlib import Path
 
-        from personfromvid.data.frame_data import ImageProperties, SourceInfo
+        from milktk.data.frame_data import ImageProperties, SourceInfo
 
         # Create proper SourceInfo with timestamp
         source_info = SourceInfo(

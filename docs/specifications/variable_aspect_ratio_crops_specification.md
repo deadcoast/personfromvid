@@ -51,11 +51,11 @@ This feature extends the existing crop ratio system by adding a special case han
 ### Affected Components
 
 - **Configuration File**:
-  - `personfromvid/data/config.py`: Modify `validate_crop_ratio_format` to accept "any" as valid input.
+  - `milktk/data/config.py`: Modify `validate_crop_ratio_format` to accept "any" as valid input.
 - **Image Processing**:
-  - `personfromvid/output/image_processor.py`: Update `expand_bbox_to_aspect_ratio` method to handle "any" case.
+  - `milktk/output/image_processor.py`: Update `expand_bbox_to_aspect_ratio` method to handle "any" case.
 - **CLI Interface**:
-  - `personfromvid/cli.py`: Update help text for `--crop-ratio` parameter to include "any" option.
+  - `milktk/cli.py`: Update help text for `--crop-ratio` parameter to include "any" option.
 - **Testing**:
   - `tests/unit/test_config.py`: Add tests for "any" value validation.
   - `tests/integration/test_fixed_ratio_crop_integration.py`: Add integration tests for variable aspect ratio cropping.

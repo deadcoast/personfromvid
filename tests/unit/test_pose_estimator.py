@@ -6,15 +6,15 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from personfromvid.data.detection_results import PoseDetection
-from personfromvid.models.model_configs import ModelFormat
-from personfromvid.models.pose_estimator import (
+from milktk.data.detection_results import PoseDetection
+from milktk.models.model_configs import ModelFormat
+from milktk.models.pose_estimator import (
     COCO_KEYPOINT_NAMES,
     DEFAULT_CONFIDENCE_THRESHOLD,
     PoseEstimator,
     create_pose_estimator,
 )
-from personfromvid.utils.exceptions import PoseEstimationError
+from milktk.utils.exceptions import PoseEstimationError
 
 # Test constants to reduce duplication
 TEST_POSE_MODEL = "yolov8n-pose"  # Use actual model name from config
@@ -49,8 +49,8 @@ class TestPoseEstimator:
             'right_hip': (340.0, 500.0, 0.84)
         }
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_init_success(self, mock_get_manager, mock_get_model):
         """Test successful PoseEstimator initialization."""
         mock_get_model.return_value = self.mock_model_config
@@ -67,7 +67,7 @@ class TestPoseEstimator:
         mock_get_model.assert_called_once_with(TEST_POSE_MODEL)
         mock_get_manager.assert_called_once()
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
     def test_init_unknown_model(self, mock_get_model):
         """Test initialization with unknown model."""
         mock_get_model.return_value = None
@@ -75,8 +75,8 @@ class TestPoseEstimator:
         with pytest.raises(PoseEstimationError, match="Unknown pose estimation model"):
             PoseEstimator("unknown_model")
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_init_unsupported_device(self, mock_get_manager, mock_get_model):
         """Test initialization with unsupported device."""
         mock_config = Mock()
@@ -89,8 +89,8 @@ class TestPoseEstimator:
 
     def test_resolve_device_auto_with_cuda(self):
         """Test device resolution with CUDA available."""
-        with patch('personfromvid.models.pose_estimator.ModelConfigs.get_model') as mock_get_model, \
-             patch('personfromvid.models.pose_estimator.get_model_manager') as mock_get_manager, \
+        with patch('milktk.models.pose_estimator.ModelConfigs.get_model') as mock_get_model, \
+             patch('milktk.models.pose_estimator.get_model_manager') as mock_get_manager, \
              patch('torch.cuda.is_available', return_value=True):
 
             mock_get_model.return_value = self.mock_model_config
@@ -101,8 +101,8 @@ class TestPoseEstimator:
 
     def test_resolve_device_auto_without_cuda(self):
         """Test device resolution without CUDA."""
-        with patch('personfromvid.models.pose_estimator.ModelConfigs.get_model') as mock_get_model, \
-             patch('personfromvid.models.pose_estimator.get_model_manager') as mock_get_manager, \
+        with patch('milktk.models.pose_estimator.ModelConfigs.get_model') as mock_get_model, \
+             patch('milktk.models.pose_estimator.get_model_manager') as mock_get_manager, \
              patch('torch.cuda.is_available', return_value=False):
 
             mock_get_model.return_value = self.mock_model_config
@@ -111,8 +111,8 @@ class TestPoseEstimator:
             estimator = PoseEstimator(TEST_POSE_MODEL, device="auto")
             assert estimator.device == "cpu"
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     @patch('ultralytics.YOLO')
     def test_load_pytorch_yolo_model(self, mock_yolo, mock_get_manager, mock_get_model):
         """Test PyTorch YOLO model loading."""
@@ -128,8 +128,8 @@ class TestPoseEstimator:
         assert estimator._model is not None
         mock_yolo.assert_called_once_with(str(estimator.model_path))
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_load_pytorch_model_missing_dependency(self, mock_get_manager, mock_get_model):
         """Test PyTorch model loading with missing ultralytics."""
         mock_get_model.return_value = self.mock_model_config
@@ -141,8 +141,8 @@ class TestPoseEstimator:
             with pytest.raises(PoseEstimationError, match="Required dependencies not installed"):
                 estimator._load_model()
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     @patch('onnxruntime.InferenceSession')
     def test_load_onnx_model_success(self, mock_ort_session, mock_get_manager, mock_get_model):
         """Test successful ONNX model loading."""
@@ -176,8 +176,8 @@ class TestPoseEstimator:
         assert estimator._output_names == ["output1"]
         mock_ort_session.assert_called_once()
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_load_onnx_model_missing_dependency(self, mock_get_manager, mock_get_model):
         """Test ONNX model loading with missing onnxruntime."""
         # Set up ONNX model config
@@ -195,8 +195,8 @@ class TestPoseEstimator:
             with pytest.raises(PoseEstimationError, match="onnxruntime not installed"):
                 estimator._load_model()
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     @patch('ultralytics.YOLO')
     def test_estimate_pose_success(self, mock_yolo, mock_get_manager, mock_get_model):
         """Test successful pose estimation."""
@@ -244,8 +244,8 @@ class TestPoseEstimator:
         assert 'nose' in pose.keypoints
         assert 'left_shoulder' in pose.keypoints
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_estimate_pose_empty_image(self, mock_get_manager, mock_get_model):
         """Test pose estimation with empty image."""
         mock_get_model.return_value = self.mock_model_config
@@ -256,8 +256,8 @@ class TestPoseEstimator:
         with pytest.raises(PoseEstimationError, match="Input image is empty or None"):
             estimator.estimate_pose(np.array([]))
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     @patch('ultralytics.YOLO')
     def test_estimate_batch_success(self, mock_yolo, mock_get_manager, mock_get_model):
         """Test successful batch pose estimation."""
@@ -305,8 +305,8 @@ class TestPoseEstimator:
             assert len(poses) == 1
             assert isinstance(poses[0], PoseDetection)
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_estimate_batch_empty_list(self, mock_get_manager, mock_get_model):
         """Test batch estimation with empty list."""
         mock_get_model.return_value = self.mock_model_config
@@ -317,8 +317,8 @@ class TestPoseEstimator:
 
         assert batch_poses == []
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_estimate_batch_with_invalid_image(self, mock_get_manager, mock_get_model):
         """Test batch estimation with invalid image in batch."""
         mock_get_model.return_value = self.mock_model_config
@@ -329,8 +329,8 @@ class TestPoseEstimator:
         with pytest.raises(PoseEstimationError, match="Input image at index 1 is empty or None"):
             estimator.estimate_batch([self.test_image, np.array([])])
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_set_confidence_threshold(self, mock_get_manager, mock_get_model):
         """Test setting confidence threshold."""
         mock_get_model.return_value = self.mock_model_config
@@ -349,8 +349,8 @@ class TestPoseEstimator:
         with pytest.raises(ValueError, match="Confidence threshold must be between 0.0 and 1.0"):
             estimator.set_confidence_threshold(1.1)
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_get_keypoint_names(self, mock_get_manager, mock_get_model):
         """Test getting keypoint names."""
         mock_get_model.return_value = self.mock_model_config
@@ -365,8 +365,8 @@ class TestPoseEstimator:
         assert 'left_shoulder' in keypoint_names
         assert 'right_ankle' in keypoint_names
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_get_model_info(self, mock_get_manager, mock_get_model):
         """Test getting model information."""
         mock_get_model.return_value = self.mock_model_config
@@ -396,7 +396,7 @@ class TestPoseEstimator:
         estimator.confidence_threshold = 0.7
 
         # Bind the method to the mock
-        from personfromvid.models.pose_estimator import PoseEstimator
+        from milktk.models.pose_estimator import PoseEstimator
         is_valid = PoseEstimator.validate_pose_detection(estimator, valid_detection, self.image_shape)
         assert is_valid is True
 
@@ -436,7 +436,7 @@ class TestPoseEstimator:
             keypoints=self.sample_keypoints
         )
 
-        from personfromvid.models.pose_estimator import PoseEstimator
+        from milktk.models.pose_estimator import PoseEstimator
         pose_conf = PoseEstimator.calculate_pose_confidence(estimator, good_detection)
         assert 0.7 < pose_conf < 1.0  # Should be high confidence
 
@@ -456,7 +456,7 @@ class TestPoseEstimator:
         estimator = Mock()
 
         # Test with valid keypoints
-        from personfromvid.models.pose_estimator import PoseEstimator
+        from milktk.models.pose_estimator import PoseEstimator
         validated = PoseEstimator._validate_and_normalize_keypoints(
             estimator, self.sample_keypoints, self.image_shape
         )
@@ -489,7 +489,7 @@ class TestPoseEstimator:
         estimator = Mock()
         estimator._input_size = (640, 640)
 
-        from personfromvid.models.pose_estimator import PoseEstimator
+        from milktk.models.pose_estimator import PoseEstimator
         preprocessed = PoseEstimator._preprocess_image(estimator, self.test_image)
 
         # Check output shape and format
@@ -501,8 +501,8 @@ class TestPoseEstimator:
 class TestCreatePoseEstimator:
     """Tests for create_pose_estimator factory function."""
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_default_models')
-    @patch('personfromvid.models.pose_estimator.PoseEstimator')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_default_models')
+    @patch('milktk.models.pose_estimator.PoseEstimator')
     def test_create_with_default_model(self, mock_pose_estimator, mock_get_defaults):
         """Test creating pose estimator with default model."""
         mock_get_defaults.return_value = {"pose_estimation": "yolov8s-pose"}
@@ -512,7 +512,7 @@ class TestCreatePoseEstimator:
         mock_get_defaults.assert_called_once()
         mock_pose_estimator.assert_called_once_with("yolov8s-pose", "auto", DEFAULT_CONFIDENCE_THRESHOLD, None)
 
-    @patch('personfromvid.models.pose_estimator.PoseEstimator')
+    @patch('milktk.models.pose_estimator.PoseEstimator')
     def test_create_with_custom_params(self, mock_pose_estimator):
         """Test creating pose estimator with custom parameters."""
         create_pose_estimator(
@@ -527,8 +527,8 @@ class TestCreatePoseEstimator:
 class TestIntegrationScenarios:
     """Integration test scenarios for PoseEstimator."""
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     @patch('ultralytics.YOLO')
     def test_typical_pipeline_usage(self, mock_yolo, mock_get_manager, mock_get_model):
         """Test typical pose estimation pipeline usage."""
@@ -618,8 +618,8 @@ class TestIntegrationScenarios:
         single_poses = estimator.estimate_pose(test_images[0])
         assert len(single_poses) == 2
 
-    @patch('personfromvid.models.pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.pose_estimator.get_model_manager')
+    @patch('milktk.models.pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.pose_estimator.get_model_manager')
     def test_error_recovery_scenarios(self, mock_get_manager, mock_get_model):
         """Test error handling and recovery scenarios."""
         mock_model_config = Mock()

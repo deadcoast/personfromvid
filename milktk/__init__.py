@@ -1,4 +1,4 @@
-"""Person From Vid - AI-powered video frame extraction and pose categorization.
+"""milktk - AI-powered video frame extraction and pose categorization.
 
 This package provides tools for analyzing video files to extract and categorize
 high-quality frames containing people in specific poses and head orientations.
@@ -8,7 +8,7 @@ from pathlib import Path
 
 # Public API exports - moved here to fix E402
 from .data.config import Config, get_default_config, load_config
-from .utils.exceptions import PersonFromVidError
+from .utils.exceptions import MilktkError
 from .utils.logging import get_logger, setup_logging
 
 
@@ -20,7 +20,7 @@ def _get_version() -> str:
         except ImportError:
             import tomli as tomllib
 
-        # Get the project root directory (parent of personfromvid package)
+        # Get the project root directory (parent of milktk package)
         project_root = Path(__file__).parent.parent
         pyproject_path = project_root / "pyproject.toml"
 
@@ -36,7 +36,7 @@ def _get_version() -> str:
 
 
 __version__ = _get_version()
-__author__ = "Person From Vid Project"
+__author__ = "milktk Project"
 __description__ = "Extract and categorize high-quality frames containing people in specific poses from video files"
 
 # Public API exports removed from here - moved to top of file
@@ -45,7 +45,7 @@ __all__ = [
     "Config",
     "get_default_config",
     "load_config",
-    "PersonFromVidError",
+    "MilktkError",
     "setup_logging",
     "get_logger",
     "__version__",

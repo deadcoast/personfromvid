@@ -6,12 +6,12 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 
-from personfromvid.core.pipeline import ProcessingPipeline
-from personfromvid.core.steps.output_generation import OutputGenerationStep
-from personfromvid.data.config import Config
-from personfromvid.data.constants import get_pipeline_step_names
-from personfromvid.data.pipeline_state import PipelineState, VideoMetadata
-from personfromvid.utils.exceptions import ImageWriteError, InterruptionError
+from milktk.core.pipeline import ProcessingPipeline
+from milktk.core.steps.output_generation import OutputGenerationStep
+from milktk.data.config import Config
+from milktk.data.constants import get_pipeline_step_names
+from milktk.data.pipeline_state import PipelineState, VideoMetadata
+from milktk.utils.exceptions import ImageWriteError, InterruptionError
 
 
 @pytest.fixture
@@ -94,7 +94,7 @@ def test_person_write_failure_marks_video_failed_and_preserves_partial_artifacts
 
     writer.save_person_outputs.side_effect = save_person
     monkeypatch.setattr(
-        "personfromvid.core.steps.output_generation.ImageWriter", Mock(return_value=writer)
+        "milktk.core.steps.output_generation.ImageWriter", Mock(return_value=writer)
     )
 
     result = pipeline.process()
@@ -119,7 +119,7 @@ def test_person_output_interruption_is_not_swallowed(pipeline, monkeypatch, stru
     writer = Mock()
     writer.save_person_outputs.side_effect = InterruptionError("Processing interrupted")
     monkeypatch.setattr(
-        "personfromvid.core.steps.output_generation.ImageWriter", Mock(return_value=writer)
+        "milktk.core.steps.output_generation.ImageWriter", Mock(return_value=writer)
     )
 
     result = pipeline.process()

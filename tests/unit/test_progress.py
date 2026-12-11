@@ -7,9 +7,9 @@ from unittest.mock import Mock, patch
 import pytest
 from rich.console import Console
 
-from personfromvid.core.pipeline import ProcessingResult
-from personfromvid.data import PipelineState, VideoMetadata
-from personfromvid.utils.progress import (
+from milktk.core.pipeline import ProcessingResult
+from milktk.data import PipelineState, VideoMetadata
+from milktk.utils.progress import (
     ProgressManager,
     ProgressStats,
     create_progress_manager,
@@ -115,9 +115,9 @@ class TestProgressManager:
         assert manager.console is not None
         assert isinstance(manager.console, Console)
 
-    @patch('personfromvid.utils.progress.Live')
-    @patch('personfromvid.utils.progress.Progress')
-    @patch('personfromvid.utils.progress.Layout')
+    @patch('milktk.utils.progress.Live')
+    @patch('milktk.utils.progress.Progress')
+    @patch('milktk.utils.progress.Layout')
     def test_start_pipeline_progress(self, mock_layout, mock_progress, mock_live,
                                    mock_console, sample_pipeline_state):
         """Test starting pipeline progress display."""
@@ -162,9 +162,9 @@ class TestProgressManager:
 
         assert manager.pipeline_state == sample_pipeline_state
 
-    @patch('personfromvid.utils.progress.Live')
-    @patch('personfromvid.utils.progress.Progress')
-    @patch('personfromvid.utils.progress.Layout')
+    @patch('milktk.utils.progress.Live')
+    @patch('milktk.utils.progress.Progress')
+    @patch('milktk.utils.progress.Layout')
     def test_start_step_progress(self, mock_layout, mock_progress, mock_live,
                                mock_console):
         """Test starting step progress tracking."""
@@ -414,9 +414,9 @@ class TestProgressUtilities:
 class TestProgressIntegration:
     """Test progress manager integration scenarios."""
 
-    @patch('personfromvid.utils.progress.Live')
-    @patch('personfromvid.utils.progress.Progress')
-    @patch('personfromvid.utils.progress.Layout')
+    @patch('milktk.utils.progress.Live')
+    @patch('milktk.utils.progress.Progress')
+    @patch('milktk.utils.progress.Layout')
     def test_full_pipeline_simulation(self, mock_layout, mock_progress, mock_live,
                                     mock_console, sample_pipeline_state):
         """Test simulating a full pipeline run with progress updates."""

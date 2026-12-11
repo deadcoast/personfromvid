@@ -4,20 +4,20 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from personfromvid.analysis.person_selector import PersonSelection
-from personfromvid.core.steps.person_selection import (
+from milktk.analysis.person_selector import PersonSelection
+from milktk.core.steps.person_selection import (
     ALL_SELECTED_PERSONS_KEY,
     PersonSelectionStep,
 )
-from personfromvid.data.config import PersonSelectionCriteria
-from personfromvid.data.constants import QualityMethod
-from personfromvid.data.detection_results import (
+from milktk.data.config import PersonSelectionCriteria
+from milktk.data.constants import QualityMethod
+from milktk.data.detection_results import (
     FaceDetection,
     PoseDetection,
     QualityMetrics,
 )
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
-from personfromvid.data.person import BodyUnknown, FaceUnknown, Person, PersonQuality
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.data.person import BodyUnknown, FaceUnknown, Person, PersonQuality
 
 
 @pytest.fixture
@@ -177,7 +177,7 @@ def test_person_selection_step_no_persons(mock_pipeline):
     mock_pipeline.state.get_step_progress().start.assert_called_with(0)
 
 
-@patch('personfromvid.core.steps.person_selection.PersonSelector')
+@patch('milktk.core.steps.person_selection.PersonSelector')
 def test_person_selection_step_successful_execution(mock_person_selector_class, mock_pipeline, sample_frames_with_persons):
     """Test successful PersonSelectionStep execution."""
     # Setup mock PersonSelector
@@ -243,7 +243,7 @@ def test_person_selection_step_successful_execution(mock_person_selector_class, 
         assert set(item.keys()) == expected_keys
 
 
-@patch('personfromvid.core.steps.person_selection.PersonSelector')
+@patch('milktk.core.steps.person_selection.PersonSelector')
 def test_person_selection_step_with_formatter(mock_person_selector_class, mock_pipeline, sample_frames_with_persons):
     """Test PersonSelectionStep execution with rich formatter."""
     # Setup rich formatter
@@ -268,7 +268,7 @@ def test_person_selection_step_with_formatter(mock_person_selector_class, mock_p
     mock_formatter.create_progress_bar.assert_called_with("Selecting persons", 6)  # 6 total persons
 
 
-@patch('personfromvid.core.steps.person_selection.PersonSelector')
+@patch('milktk.core.steps.person_selection.PersonSelector')
 def test_person_selection_step_error_handling(mock_person_selector_class, mock_pipeline, sample_frames_with_persons):
     """Test PersonSelectionStep error handling."""
     # Setup PersonSelector to raise an exception

@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-from personfromvid.core import TempManager
-from personfromvid.data.config import Config, StorageConfig
-from personfromvid.utils.exceptions import TempDirectoryError
+from milktk.core import TempManager
+from milktk.data.config import Config, StorageConfig
+from milktk.utils.exceptions import TempDirectoryError
 
 
 class TestTempManager:

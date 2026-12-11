@@ -6,9 +6,9 @@ from unittest.mock import ANY, Mock, patch
 
 import numpy as np
 
-from personfromvid.data.config import DeviceType
-from personfromvid.models.face_restorer import FaceRestorer, create_face_restorer
-from personfromvid.utils.exceptions import FaceRestorationError
+from milktk.data.config import DeviceType
+from milktk.models.face_restorer import FaceRestorer, create_face_restorer
+from milktk.utils.exceptions import FaceRestorationError
 
 
 class TestFaceRestorer(unittest.TestCase):
@@ -26,9 +26,9 @@ class TestFaceRestorer(unittest.TestCase):
         self.mock_model_manager = Mock()
         self.mock_model_manager.ensure_model_available.return_value = Path("/mock/path/model.pth")
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_initialization_with_defaults(self, mock_get_manager, mock_configs, mock_get_config):
         """Test FaceRestorer initialization with default parameters."""
         # Arrange
@@ -46,9 +46,9 @@ class TestFaceRestorer(unittest.TestCase):
         mock_configs.get_model.assert_called_once_with("gfpgan_v1_4")
         mock_get_manager.assert_called_once()
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_initialization_with_custom_params(self, mock_get_manager, mock_configs, mock_get_config):
         """Test FaceRestorer initialization with custom parameters."""
         # Arrange
@@ -70,9 +70,9 @@ class TestFaceRestorer(unittest.TestCase):
         mock_configs.get_model.assert_called_once_with("custom_model")
         mock_get_config.assert_not_called()
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_initialization_unknown_model_error(self, mock_get_manager, mock_configs, mock_get_config):
         """Test FaceRestorer initialization with unknown model raises error."""
         # Arrange
@@ -86,9 +86,9 @@ class TestFaceRestorer(unittest.TestCase):
 
         self.assertIn("Unknown face restoration model: unknown_model", str(context.exception))
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_initialization_unsupported_device_error(self, mock_get_manager, mock_configs, mock_get_config):
         """Test FaceRestorer initialization with unsupported device raises error."""
         # Arrange
@@ -109,7 +109,7 @@ class TestFaceRestorer(unittest.TestCase):
         restorer = FaceRestorer.__new__(FaceRestorer)  # Create without __init__
 
         # Act - simulate ImportError when trying to import torch
-        with patch('personfromvid.models.face_restorer.torch', create=True, side_effect=ImportError()):
+        with patch('milktk.models.face_restorer.torch', create=True, side_effect=ImportError()):
             result = restorer._resolve_device("auto")
 
         # Assert
@@ -163,9 +163,9 @@ class TestFaceRestorer(unittest.TestCase):
         # Assert
         self.assertEqual(result, "cuda")
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_get_model_info(self, mock_get_manager, mock_configs, mock_get_config):
         """Test get_model_info method returns correct information."""
         # Arrange
@@ -197,9 +197,9 @@ class TestFaceRestorerModelLoading(unittest.TestCase):
         self.mock_model_manager = Mock()
         self.mock_model_manager.ensure_model_available.return_value = Path("/mock/path/model.pth")
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_load_model_skips_when_already_loaded(self, mock_get_manager, mock_configs, mock_get_config):
         """Test that _load_model skips loading when model is already loaded."""
         # Arrange
@@ -216,9 +216,9 @@ class TestFaceRestorerModelLoading(unittest.TestCase):
         # Assert - method should return without doing anything
         self.assertIsNotNone(restorer._gfpgan_restorer)
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_load_model_requires_gfpgan_not_loaded(self, mock_get_manager, mock_configs, mock_get_config):
         """Test that _load_model handles GFPGAN model loading errors."""
         # Arrange
@@ -252,9 +252,9 @@ class TestFaceRestorerRestoration(unittest.TestCase):
         self.test_image_rgb = np.random.randint(0, 255, (128, 128, 3), dtype=np.uint8)
         self.test_image_float = self.test_image_rgb.astype(np.float32) / 255.0
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_restore_face_empty_image_error(self, mock_get_manager, mock_configs, mock_get_config):
         """Test restore_face with empty image raises error."""
         # Arrange
@@ -277,9 +277,9 @@ class TestFaceRestorerRestoration(unittest.TestCase):
 
         self.assertIn("Input image is empty or None", str(context.exception))
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     @patch('PIL.Image.fromarray')
     def test_restore_face_strength_zero(self, mock_from_array, mock_get_manager, mock_configs, mock_get_config):
         """Test restore_face with strength=0.0 returns original resized image."""
@@ -308,9 +308,9 @@ class TestFaceRestorerRestoration(unittest.TestCase):
             np.testing.assert_array_equal(result, mock_resized_array)
             mock_pil_image.resize.assert_called_once_with((512, 512), ANY)
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     @patch('PIL.Image.fromarray')
     def test_restore_face_strength_validation(self, mock_from_array, mock_get_manager, mock_configs, mock_get_config):
         """Test restore_face validates and clamps strength parameter."""
@@ -338,9 +338,9 @@ class TestFaceRestorerRestoration(unittest.TestCase):
             result = restorer.restore_face(self.test_image_rgb, target_size=512, strength=1.5)
             # Should clamp to 1.0 and proceed with restoration (but will fail at model loading)
 
-    @patch('personfromvid.models.face_restorer.get_default_config')
-    @patch('personfromvid.models.face_restorer.ModelConfigs')
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_default_config')
+    @patch('milktk.models.face_restorer.ModelConfigs')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_restore_face_fallback_on_error(self, mock_get_manager, mock_configs, mock_get_config):
         """Test restore_face falls back to original image on GFPGAN error."""
         # Arrange
@@ -369,7 +369,7 @@ class TestFaceRestorerRestoration(unittest.TestCase):
 class TestCreateFaceRestorer(unittest.TestCase):
     """Test cases for create_face_restorer factory function."""
 
-    @patch('personfromvid.models.face_restorer.FaceRestorer')
+    @patch('milktk.models.face_restorer.FaceRestorer')
     def test_create_face_restorer_defaults(self, mock_face_restorer):
         """Test create_face_restorer with default parameters."""
         # Arrange
@@ -387,7 +387,7 @@ class TestCreateFaceRestorer(unittest.TestCase):
         )
         self.assertEqual(result, mock_instance)
 
-    @patch('personfromvid.models.face_restorer.FaceRestorer')
+    @patch('milktk.models.face_restorer.FaceRestorer')
     def test_create_face_restorer_custom_params(self, mock_face_restorer):
         """Test create_face_restorer with custom parameters."""
         # Arrange
@@ -410,7 +410,7 @@ class TestCreateFaceRestorer(unittest.TestCase):
         )
         self.assertEqual(result, mock_instance)
 
-    @patch('personfromvid.models.face_restorer.FaceRestorer')
+    @patch('milktk.models.face_restorer.FaceRestorer')
     def test_create_face_restorer_none_model_name(self, mock_face_restorer):
         """Test create_face_restorer with None model_name uses default."""
         # Arrange

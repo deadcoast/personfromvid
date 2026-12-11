@@ -1,4 +1,4 @@
-"""Data models and structures for Person From Vid.
+"""Data models and structures for milktk.
 
 This module provides data classes for configuration, pipeline state,
 frame metadata, and AI model outputs.

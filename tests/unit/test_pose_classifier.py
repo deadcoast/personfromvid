@@ -4,9 +4,9 @@
 
 from pathlib import Path
 
-from personfromvid.analysis.pose_classifier import PoseClassifier
-from personfromvid.data.detection_results import PoseDetection
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.analysis.pose_classifier import PoseClassifier
+from milktk.data.detection_results import PoseDetection
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
 
 class TestPoseClassifier:

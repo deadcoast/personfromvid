@@ -4,9 +4,9 @@ from unittest.mock import patch
 
 import pytest
 
-from personfromvid.core.video_processor import VideoProcessor
-from personfromvid.data import VideoMetadata
-from personfromvid.utils.exceptions import VideoProcessingError
+from milktk.core.video_processor import VideoProcessor
+from milktk.data import VideoMetadata
+from milktk.utils.exceptions import VideoProcessingError
 
 
 class TestVideoProcessor:

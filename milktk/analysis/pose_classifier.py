@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from personfromvid.data.config import PoseClassificationConfig
+from milktk.data.config import PoseClassificationConfig
 
 from ..data.detection_results import PoseDetection
 from ..data.frame_data import FrameData

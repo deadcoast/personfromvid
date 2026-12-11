@@ -10,10 +10,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from personfromvid.models import model_utils
-from personfromvid.models.model_configs import ModelConfigs
-from personfromvid.models.model_manager import ModelManager, get_model_manager
-from personfromvid.utils.exceptions import ModelDownloadError, ModelNotFoundError
+from milktk.models import model_utils
+from milktk.models.model_configs import ModelConfigs
+from milktk.models.model_manager import ModelManager, get_model_manager
+from milktk.utils.exceptions import ModelDownloadError, ModelNotFoundError
 
 # Test constants to reduce duplication and ensure consistency
 TEST_MODELS = {
@@ -31,7 +31,7 @@ class TestModelManagerIntegration:
         """Set up test environment."""
         self.temp_dir = Path(tempfile.mkdtemp())
         # Reset global manager to use our temp directory
-        import personfromvid.models.model_manager as mm
+        import milktk.models.model_manager as mm
         mm._model_manager = None
 
     def teardown_method(self):
@@ -39,7 +39,7 @@ class TestModelManagerIntegration:
         if self.temp_dir.exists():
             shutil.rmtree(self.temp_dir)
         # Reset global manager
-        import personfromvid.models.model_manager as mm
+        import milktk.models.model_manager as mm
         mm._model_manager = None
 
     def test_typical_usage_workflow(self):
@@ -271,7 +271,7 @@ class TestGFPGANIntegration:
         """Set up test environment."""
         self.temp_dir = Path(tempfile.mkdtemp())
         # Reset global manager to use our temp directory
-        import personfromvid.models.model_manager as mm
+        import milktk.models.model_manager as mm
         mm._model_manager = None
 
     def teardown_method(self):
@@ -279,7 +279,7 @@ class TestGFPGANIntegration:
         if self.temp_dir.exists():
             shutil.rmtree(self.temp_dir)
         # Reset global manager
-        import personfromvid.models.model_manager as mm
+        import milktk.models.model_manager as mm
         mm._model_manager = None
 
     def test_model_manager_can_locate_gfpgan_model(self):
@@ -344,7 +344,7 @@ class TestGFPGANIntegration:
         model = ModelConfigs.get_model(model_name)
 
         # Test device compatibility with existing validation system
-        from personfromvid.data.config import DeviceType
+        from milktk.data.config import DeviceType
 
         # Test all supported device types
         assert ModelConfigs.validate_model_config(model_name, DeviceType.CPU) is True

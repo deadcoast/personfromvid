@@ -5,15 +5,15 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from personfromvid.analysis.closeup_detector import (
+from milktk.analysis.closeup_detector import (
     CLOSEUP_THRESHOLD,
     EXTREME_CLOSEUP_THRESHOLD,
     MEDIUM_CLOSEUP_THRESHOLD,
     MEDIUM_SHOT_THRESHOLD,
     CloseupDetector,
 )
-from personfromvid.data.detection_results import FaceDetection, PoseDetection
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.data.detection_results import FaceDetection, PoseDetection
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
 
 class TestCloseupDetector:
@@ -225,8 +225,8 @@ class TestCloseupDetector:
         """Test batch processing of frames."""
         from pathlib import Path
 
-        from personfromvid.data.detection_results import FaceDetection
-        from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+        from milktk.data.detection_results import FaceDetection
+        from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
         # Create mock FrameData objects
         frames_with_faces = [

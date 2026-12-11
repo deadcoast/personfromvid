@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "personfromvid"
+name = "milktk"
 version = "1.4.1"
 description = "Extract and categorize high-quality frames containing people in specific poses from video files"
 readme = "README.md"
@@ -72,7 +72,7 @@ gpu = [
 ]
 
 [project.scripts]
-personfromvid = "personfromvid.cli:main"
+milktk = "milktk.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/codeprimate/personfromvid"
@@ -82,7 +82,7 @@ Issues = "https://github.com/codeprimate/personfromvid/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["personfromvid*"]
+include = ["milktk*"]
 
 [tool.black]
 line-length = 100
@@ -118,7 +118,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "-v --cov=personfromvid --cov-report=term-missing --cov-report=html"
+addopts = "-v --cov=milktk --cov-report=term-missing --cov-report=html"
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
 ]

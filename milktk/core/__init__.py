@@ -1,4 +1,4 @@
-"""Core processing infrastructure for Person From Vid.
+"""Core processing infrastructure for milktk.
 
 This module provides the main pipeline orchestrator, state management,
 and temporary directory management components.

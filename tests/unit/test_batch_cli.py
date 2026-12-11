@@ -8,9 +8,9 @@ import pytest
 from click.testing import CliRunner
 from rich.console import Console
 
-from personfromvid import cli
-from personfromvid.data.config import Config
-from personfromvid.utils.exceptions import VideoFileError
+from milktk import cli
+from milktk.data.config import Config
+from milktk.utils.exceptions import VideoFileError
 
 
 def make_video(directory: Path, name: str = "clip.mp4") -> Path:

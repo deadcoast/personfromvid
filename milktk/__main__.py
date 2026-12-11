@@ -1,7 +1,7 @@
-"""Entry point for running personfromvid as a module.
+"""Entry point for running milktk as a module.
 
 This allows the package to be executed via:
-    python -m personfromvid video.mp4
+    python -m milktk video.mp4
 """
 
 from .cli import main

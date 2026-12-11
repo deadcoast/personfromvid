@@ -1,4 +1,4 @@
-"""Model configuration and metadata for Person From Vid.
+"""Model configuration and metadata for milktk.
 
 This module defines configuration classes and metadata for all AI models used in the system,
 including download URLs, versions, checksums, and device compatibility information.

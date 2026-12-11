@@ -4,10 +4,10 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from personfromvid.core.steps.person_building import PersonBuildingStep
-from personfromvid.data.detection_results import FaceDetection, PoseDetection
-from personfromvid.data.frame_data import FrameData
-from personfromvid.data.person import Person
+from milktk.core.steps.person_building import PersonBuildingStep
+from milktk.data.detection_results import FaceDetection, PoseDetection
+from milktk.data.frame_data import FrameData
+from milktk.data.person import Person
 
 
 class TestPersonBuildingStep:
@@ -72,7 +72,7 @@ class TestPersonBuildingStep:
         person_building_step.state.get_step_progress.return_value = mock_progress
 
         # Mock PersonBuilder
-        with patch('personfromvid.core.steps.person_building.PersonBuilder') as mock_person_builder_class:
+        with patch('milktk.core.steps.person_building.PersonBuilder') as mock_person_builder_class:
             mock_person_builder = Mock()
             mock_person_builder_class.return_value = mock_person_builder
             mock_person_builder.build_persons.return_value = [Mock(spec=Person)]
@@ -122,7 +122,7 @@ class TestPersonBuildingStep:
         person_building_step.state.get_step_progress.return_value = mock_progress
 
         # Mock PersonBuilder to raise exception for this frame
-        with patch('personfromvid.core.steps.person_building.PersonBuilder') as mock_person_builder_class:
+        with patch('milktk.core.steps.person_building.PersonBuilder') as mock_person_builder_class:
             mock_person_builder = Mock()
             mock_person_builder_class.return_value = mock_person_builder
             mock_person_builder.build_persons.side_effect = Exception("Frame processing error")

@@ -1,6 +1,6 @@
 # Model Management Tests
 
-This directory contains comprehensive tests for the simplified model management system in Person From Vid.
+This directory contains comprehensive tests for the simplified model management system in milktk.
 
 ## Test Structure
 
@@ -70,7 +70,7 @@ python -m pytest tests/unit/test_model_management.py tests/unit/test_model_utils
 python -m pytest tests/integration/test_model_integration.py -v
 
 # With coverage
-python -m pytest tests/unit/test_model_management.py tests/unit/test_model_utils.py tests/integration/test_model_integration.py --cov=personfromvid.models
+python -m pytest tests/unit/test_model_management.py tests/unit/test_model_utils.py tests/integration/test_model_integration.py --cov=milktk.models
 ```
 
 ## Test Coverage

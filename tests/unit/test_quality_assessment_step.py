@@ -3,13 +3,13 @@
 from pathlib import Path
 from unittest.mock import Mock
 
-from personfromvid.core.steps.quality_assessment import QualityAssessmentStep
-from personfromvid.data.detection_results import (
+from milktk.core.steps.quality_assessment import QualityAssessmentStep
+from milktk.data.detection_results import (
     FaceDetection,
     PoseDetection,
     QualityMetrics,
 )
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
 
 class TestQualityAssessmentStep:

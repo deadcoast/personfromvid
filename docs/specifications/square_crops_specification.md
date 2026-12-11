@@ -47,27 +47,27 @@ This enhancement integrates with the existing crop generation pipeline (`enable_
 To ensure a clean and maintainable architecture, the cropping logic will be separated into three distinct components: a utility module for calculations, a dedicated class for image processing, and a refactored `ImageWriter` acting as an orchestrator.
 
 - **Configuration Enhancement**: Add `crop_ratio` and `default_crop_size` to `OutputImageConfig`.
-- **New Calculation Module (`crop_utils.py`)**: Create a new module `personfromvid/output/crop_utils.py` for all geometric calculations.
+- **New Calculation Module (`crop_utils.py`)**: Create a new module `milktk/output/crop_utils.py` for all geometric calculations.
     - `def parse_aspect_ratio(ratio_str: str) -> Optional[Tuple[int, int]]`: A pure function to parse and validate aspect ratio strings.
     - `def calculate_fixed_aspect_ratio_bbox(original_bbox: Tuple, image_dims: Tuple, aspect_ratio: Tuple) -> Tuple`: A pure function to calculate the final crop region based on the original detection, target ratio, and image boundaries.
-- **New Image Processing Class (`image_processor.py`)**: Create a new module `personfromvid/output/image_processor.py` containing an `ImageProcessor` class to handle all pixel-level manipulations.
+- **New Image Processing Class (`image_processor.py`)**: Create a new module `milktk/output/image_processor.py` containing an `ImageProcessor` class to handle all pixel-level manipulations.
     - `def crop_and_resize(self, image: np.ndarray, crop_bbox: Tuple, target_size: Optional[int], ...)`: This method will encapsulate cropping, resizing, and face restoration logic, replacing the current `_crop_region` implementation.
 - **ImageWriter Refactoring**: Refactor the existing `ImageWriter` to be a lean orchestrator. It will use `crop_utils` to determine the crop region and delegate image manipulation to the `ImageProcessor`.
-- **CLI Integration**: Add the `--crop-ratio` parameter and automatic `enable_pose_cropping` enablement to `personfromvid/cli.py`.
+- **CLI Integration**: Add the `--crop-ratio` parameter and automatic `enable_pose_cropping` enablement to `milktk/cli.py`.
 - **Hardcoded Value Replacement**: Replace all hardcoded 512px references related to crop sizing with the configurable `default_crop_size`.
 
 ### Affected Components
 
 - **Configuration Files**:
-  - `personfromvid/data/config.py`: Add `crop_ratio` and `default_crop_size` fields to `OutputImageConfig` and update validation logic.
+  - `milktk/data/config.py`: Add `crop_ratio` and `default_crop_size` fields to `OutputImageConfig` and update validation logic.
 - **New Utility Module**:
-  - `personfromvid/output/crop_utils.py`: Will contain the new `parse_aspect_ratio` and `calculate_fixed_aspect_ratio_bbox` functions.
+  - `milktk/output/crop_utils.py`: Will contain the new `parse_aspect_ratio` and `calculate_fixed_aspect_ratio_bbox` functions.
 - **New Image Processor Module**:
-    - `personfromvid/output/image_processor.py`: Will contain the new `ImageProcessor` class responsible for all pixel-level operations.
+    - `milktk/output/image_processor.py`: Will contain the new `ImageProcessor` class responsible for all pixel-level operations.
 - **Image Processing (Refactored)**:
-  - `personfromvid/output/image_writer.py`: Refactor to orchestrate the output process. It will instantiate and use `ImageProcessor` and `crop_utils`. The `_crop_region` method will be removed and its logic moved to `ImageProcessor`.
+  - `milktk/output/image_writer.py`: Refactor to orchestrate the output process. It will instantiate and use `ImageProcessor` and `crop_utils`. The `_crop_region` method will be removed and its logic moved to `ImageProcessor`.
 - **CLI Interface**:
-  - `personfromvid/cli.py`: Add the `--crop-ratio` parameter, automatic `enable_pose_cropping` enablement, and override logic.
+  - `milktk/cli.py`: Add the `--crop-ratio` parameter, automatic `enable_pose_cropping` enablement, and override logic.
 
 ### Dependencies & Integration
 
@@ -99,10 +99,10 @@ To ensure a clean and maintainable architecture, the cropping logic will be sepa
 ## Implementation Tasks
 
 - [ ] **Configuration Updates**: Add `crop_ratio` and `default_crop_size` fields to `OutputImageConfig`.
-- [ ] **New Module (`crop_utils.py`)**: Create the `personfromvid/output/crop_utils.py` module.
+- [ ] **New Module (`crop_utils.py`)**: Create the `milktk/output/crop_utils.py` module.
 - [ ] **Aspect Ratio Parser**: Implement `def parse_aspect_ratio(...)` in `crop_utils.py`.
 - [ ] **Fixed Aspect Ratio Crop Algorithm**: Implement `def calculate_fixed_aspect_ratio_bbox(...)` in `crop_utils.py`.
-- [ ] **New Module (`image_processor.py`)**: Create the `personfromvid/output/image_processor.py` module with the `ImageProcessor` class.
+- [ ] **New Module (`image_processor.py`)**: Create the `milktk/output/image_processor.py` module with the `ImageProcessor` class.
 - [ ] **ImageProcessor Implementation**: Move logic from `ImageWriter._crop_region` into `ImageProcessor.crop_and_resize`.
 - [ ] **ImageWriter Refactoring**: Refactor `ImageWriter` to use `ImageProcessor` and `crop_utils`, and remove the `_crop_region` method.
 - [ ] **Hardcoded Value Replacement**: Replace all 512px crop size references with `config.output.image.default_crop_size`.

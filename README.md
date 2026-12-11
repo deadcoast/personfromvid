@@ -1,6 +1,6 @@
-# Person From Vid
+# milktk
 
-[![PyPI version](https://badge.fury.io/py/personfromvid.svg)](https://badge.fury.io/py/personfromvid) [![Python versions](https://img.shields.io/pypi/pyversions/personfromvid.svg)](https://pypi.org/project/personfromvid) [![License: GPL-3.0-or-later](https://img.shields.io/pypi/l/personfromvid.svg)](https://github.com/personfromvid/personfromvid/blob/main/LICENSE)
+[![PyPI version](https://badge.fury.io/py/milktk.svg)](https://badge.fury.io/py/milktk) [![Python versions](https://img.shields.io/pypi/pyversions/milktk.svg)](https://pypi.org/project/milktk) [![License: GPL-3.0-or-later](https://img.shields.io/pypi/l/milktk.svg)](https://github.com/personfromvid/personfromvid/blob/main/LICENSE)
 
 AI-powered video frame extraction and pose categorization tool designed for creating high-quality training datasets. Analyzes video files to identify and extract consistent, well-posed frames containing people - perfect for LoRA training, face datasets, and machine learning applications.
 
@@ -50,19 +50,19 @@ Download from [FFmpeg official website](https://ffmpeg.org/download.html) or use
 choco install ffmpeg  # Using Chocolatey
 ```
 
-### Install Person From Vid
+### Install milktk
 
 #### From PyPI
 The recommended way to install is via `pip`:
 ```bash
-pip install personfromvid
+pip install milktk
 ```
 
 #### From Source
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone and sync:
 ```bash
-git clone https://github.com/personfromvid/personfromvid.git
-cd personfromvid
+git clone https://github.com/personfromvid/personfromvid.git milktk
+cd milktk
 uv sync
 ```
 
@@ -82,21 +82,21 @@ pip install -e ".[dev]"
 
 ### Process video directories
 
-From a source checkout, use `uv run personfromvid` (or `personfromvid` after installing).
+From a source checkout, use `uv run milktk` (or `milktk` after installing).
 These commands work in PowerShell as well as other shells:
 
 ```powershell
 # Review which videos will be processed and where their images will go
-uv run personfromvid "D:\Videos" --recursive --dry-run
+uv run milktk "D:\Videos" --recursive --dry-run
 
 # Extract person and face crops into an output folder beside each source video
-uv run personfromvid "D:\Videos" --recursive
+uv run milktk "D:\Videos" --recursive
 
 # Collect results from several directories under a provided output path
-uv run personfromvid "D:\Videos" "E:\More Videos" --recursive --output-dir "D:\Dataset"
+uv run milktk "D:\Videos" "E:\More Videos" --recursive --output-dir "D:\Dataset"
 
 # Optional square crops and a consistent maximum image dimension
-uv run personfromvid "D:\Videos" --recursive --output-dir "D:\Dataset" --crop-ratio 1:1 --resize 512
+uv run milktk "D:\Videos" --recursive --output-dir "D:\Dataset" --crop-ratio 1:1 --resize 512
 ```
 
 Directory processing enables person/body crops with natural proportions (`--crop-ratio any`)
@@ -150,31 +150,31 @@ not a representative review of a whole video.
 
 ```bash
 # Standard square crops
-personfromvid video.mp4 --crop-ratio 1:1 --face-restoration
+milktk video.mp4 --crop-ratio 1:1 --face-restoration
 
 # Specific resolution
-personfromvid video.mp4 --crop-ratio 1:1 --face-restoration --resize 512 --output-dir ./dataset
+milktk video.mp4 --crop-ratio 1:1 --face-restoration --resize 512 --output-dir ./dataset
 
 # Portrait-oriented crops with enhanced faces
-personfromvid video.mp4 --crop-ratio 4:3 --face-restoration --resize 768
+milktk video.mp4 --crop-ratio 4:3 --face-restoration --resize 768
 
 # Batch processing multiple videos to the same dataset directory
-personfromvid video1.mp4 --crop-ratio 1:1 --face-restoration --output-dir ./my_dataset
-personfromvid video2.mp4 --crop-ratio 1:1 --face-restoration --output-dir ./my_dataset
-personfromvid video3.mp4 --crop-ratio 1:1 --face-restoration --output-dir ./my_dataset
+milktk video1.mp4 --crop-ratio 1:1 --face-restoration --output-dir ./my_dataset
+milktk video2.mp4 --crop-ratio 1:1 --face-restoration --output-dir ./my_dataset
+milktk video3.mp4 --crop-ratio 1:1 --face-restoration --output-dir ./my_dataset
 ```
 
 ### Resume & Processing Control
 
 ```bash
 # Normal processing automatically resumes from where it left off
-personfromvid video.mp4 --crop-ratio 1:1 --face-restoration
+milktk video.mp4 --crop-ratio 1:1 --face-restoration
 
 # Force restart from beginning (clears previous state)
-personfromvid video.mp4 --crop-ratio 1:1 --face-restoration --force
+milktk video.mp4 --crop-ratio 1:1 --face-restoration --force
 
 # Keep extracted frames and data files between runs (useful for incremental processing)
-personfromvid video.mp4 --crop-ratio 1:1 --face-restoration --keep-temp
+milktk video.mp4 --crop-ratio 1:1 --face-restoration --keep-temp
 ```
 
 **💡 Pro Tips for Dataset Creation:**
@@ -188,32 +188,32 @@ personfromvid video.mp4 --crop-ratio 1:1 --face-restoration --keep-temp
 
 ```bash
 # Simple processing (saves to video's directory)
-personfromvid video.mp4
+milktk video.mp4
 
 # Specify output directory
-personfromvid video.mp4 --output-dir ./extracted_frames
+milktk video.mp4 --output-dir ./extracted_frames
 
 # Use GPU for faster processing (recommended for large datasets)
-personfromvid video.mp4 --device gpu
+milktk video.mp4 --device gpu
 
 # Verbose output for monitoring progress
-personfromvid video.mp4 --verbose
+milktk video.mp4 --verbose
 ```
 
 ### Advanced Crop Options
 
 ```bash
 # Variable aspect ratio crops (preserve natural proportions)
-personfromvid video.mp4 --crop-ratio any --crop-padding 0.2
+milktk video.mp4 --crop-ratio any --crop-padding 0.2
 
 # Widescreen crops with full frames included
-personfromvid video.mp4 --crop-ratio 16:9 --full-frames --output-dir ./widescreen
+milktk video.mp4 --crop-ratio 16:9 --full-frames --output-dir ./widescreen
 
 # Custom padding and high-quality output
-personfromvid video.mp4 --crop-ratio 1:1 --crop-padding 0.3 --output-jpg-quality 98
+milktk video.mp4 --crop-ratio 1:1 --crop-padding 0.3 --output-jpg-quality 98
 
 # Large dataset processing with limits
-personfromvid video.mp4 \
+milktk video.mp4 \
     --crop-ratio 1:1 \
     --face-restoration \
     --max-frames 1000 \
@@ -232,16 +232,16 @@ personfromvid video.mp4 \
 
 ```bash
 # Force restart processing (clears previous state)
-personfromvid video.mp4 --force
+milktk video.mp4 --force
 
 # Keep temporary files for debugging
-personfromvid video.mp4 --keep-temp
+milktk video.mp4 --keep-temp
 
 # Disable face restoration for faster processing
-personfromvid video.mp4 --no-face-restoration
+milktk video.mp4 --no-face-restoration
 
 # Custom face restoration strength (0.0-1.0)
-personfromvid video.mp4 --face-restoration --face-restoration-strength 0.9
+milktk video.mp4 --face-restoration --face-restoration-strength 0.9
 ```
 
 ## Batch Processing Workflows
@@ -251,10 +251,10 @@ personfromvid video.mp4 --face-restoration --face-restoration-strength 0.9
 Use the native directory workflow to process multiple videos with consistent settings:
 
 ```bash
-personfromvid ./videos --recursive --crop-ratio 1:1 --resize 512 --output-dir ./training_dataset
+milktk ./videos --recursive --crop-ratio 1:1 --resize 512 --output-dir ./training_dataset
 
 # A preview of multiple input directories, without processing
-personfromvid ./videos ./more_videos --recursive --dry-run --output-dir ./dataset
+milktk ./videos ./more_videos --recursive --dry-run --output-dir ./dataset
 ```
 
 ### Configuration File Approach
@@ -279,14 +279,14 @@ models:
 
 Then process videos:
 ```bash
-personfromvid ./videos --recursive --config dataset_config.yaml --output-dir ./dataset
+milktk ./videos --recursive --config dataset_config.yaml --output-dir ./dataset
 ```
 
 ### Quality Control and Dataset Curation
 
 ```bash
 # High-quality settings for final dataset
-personfromvid video.mp4 \
+milktk video.mp4 \
     --crop-ratio 1:1 \
     --face-restoration \
     --resize 768 \
@@ -296,7 +296,7 @@ personfromvid video.mp4 \
     --max-frames-per-category 8
 
 # Quick preview with lower quality for initial review
-personfromvid video.mp4 \
+milktk video.mp4 \
     --crop-ratio 1:1 \
     --resize 256 \
     --max-frames 50 \
@@ -305,7 +305,7 @@ personfromvid video.mp4 \
 
 ## Command-line Options
 
-`personfromvid` offers many options to customize its behavior. Here are the available options:
+`milktk` offers many options to customize its behavior. Here are the available options:
 
 ### General Options
 | Option | Alias | Description | Default |
@@ -356,11 +356,11 @@ personfromvid video.mp4 \
 | `--force` | Force restart analysis by deleting existing state. | `False` |
 | `--keep-temp` | Keep temporary files after processing. | `False` |
 
-For a full list of options, run `personfromvid --help`.
+For a full list of options, run `milktk --help`.
 
 ## Output Structure
 
-Person From Vid creates output with descriptive filenames. Directory and multiple-input runs
+milktk creates output with descriptive filenames. Directory and multiple-input runs
 use the isolated subfolders described in Quick Start; a single-file invocation saves directly
 to the video's directory or the supplied `--output-dir`.
 
@@ -381,8 +381,8 @@ When using `--output-dir` for multiple videos, files are naturally organized:
 
 ```bash
 # Process multiple videos to the same dataset directory
-personfromvid video1.mp4 --crop-ratio 1:1 --output-dir ./my_dataset
-personfromvid video2.mp4 --crop-ratio 1:1 --output-dir ./my_dataset
+milktk video1.mp4 --crop-ratio 1:1 --output-dir ./my_dataset
+milktk video2.mp4 --crop-ratio 1:1 --output-dir ./my_dataset
 
 # Results in organized dataset:
 my_dataset/
@@ -402,7 +402,7 @@ my_dataset/
 
 ## Configuration
 
-Person From Vid can be configured via a YAML file, environment variables, or command-line arguments.
+milktk can be configured via a YAML file, environment variables, or command-line arguments.
 
 ### Configuration File
 
@@ -489,7 +489,7 @@ output:
 
 # Storage and caching
 storage:
-  cache_directory: "~/.cache/personfromvid"  # Override default cache location
+  cache_directory: "~/.cache/milktk"  # Override default cache location
   temp_directory: null                       # Auto-generated if null
   keep_temp: false                           # Keep temporary files after processing
   force_temp_cleanup: false                  # Force cleanup before starting
@@ -524,7 +524,7 @@ person_selection:
 
 Use with:
 ```bash
-personfromvid video.mp4 --config config.yaml
+milktk video.mp4 --config config.yaml
 ```
 
 ## Development
@@ -533,8 +533,8 @@ personfromvid video.mp4 --config config.yaml
 
 ```bash
 # Clone repository
-git clone https://github.com/personfromvid/personfromvid.git
-cd personfromvid
+git clone https://github.com/personfromvid/personfromvid.git milktk
+cd milktk
 
 # Install dependencies (creates .venv, uses uv.lock)
 uv sync --extra dev
@@ -549,8 +549,8 @@ uv run pre-commit install
 ### Project Structure
 
 ```
-personfromvid/
-├── personfromvid/           # Main package
+milktk/
+├── milktk/           # Main package
 │   ├── cli.py              # Command-line interface
 │   ├── core/               # Core processing modules
 │   ├── models/             # AI model management
@@ -573,7 +573,7 @@ make test
 uv run pytest tests -v -m "not slow"
 
 # Run with coverage
-uv run pytest --cov=personfromvid
+uv run pytest --cov=milktk
 
 # Run specific test modules
 uv run pytest tests/unit/test_config.py
@@ -583,13 +583,13 @@ uv run pytest tests/unit/test_config.py
 
 ```bash
 # Format code
-black personfromvid/
+black milktk/
 
 # Check linting
-flake8 personfromvid/
+flake8 milktk/
 
 # Type checking
-mypy personfromvid/
+mypy milktk/
 ```
 
 ### Cleaning Up
@@ -627,7 +627,7 @@ python scripts/clean.py
 
 ## Cache and Temporary Files
 
-Person From Vid uses a centralized cache directory to store both AI models and temporary files during video processing. This keeps your video directories clean and makes cache management easier.
+milktk uses a centralized cache directory to store both AI models and temporary files during video processing. This keeps your video directories clean and makes cache management easier.
 
 Temporary workspaces are isolated by resolved source and destination paths. Videos with equal
 filenames do not share frames or resume state. Legacy `temp_<stem>` workspaces are left untouched;
@@ -637,6 +637,6 @@ the first run after this change starts a new workspace rather than adopting pote
 
 The cache directory is automatically determined based on your operating system:
 
-- **Linux**: `~/.cache/personfromvid/`
-- **macOS**: `~/Library/Caches/personfromvid/`
-- **Windows**: `C:\Users\{username}\AppData\Local\codeprimate\personfromvid\Cache\`
+- **Linux**: `~/.cache/milktk/`
+- **macOS**: `~/Library/Caches/milktk/`
+- **Windows**: `C:\Users\{username}\AppData\Local\codeprimate\milktk\Cache\`

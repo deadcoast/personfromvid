@@ -2280,7 +2280,7 @@ wheels = [
 ]
 
 [[package]]
-name = "personfromvid"
+name = "milktk"
 version = "1.4.1"
 source = { editable = "." }
 dependencies = [

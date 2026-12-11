@@ -1,4 +1,4 @@
-"""Logging configuration and utilities for Person From Vid.
+"""Logging configuration and utilities for milktk.
 
 This module provides structured logging with Rich console integration,
 file logging support, and configurable verbosity levels.
@@ -14,12 +14,12 @@ from rich.logging import RichHandler
 from rich.traceback import install as install_rich_traceback
 
 from ..data.config import LoggingConfig, LogLevel
-from .exceptions import PersonFromVidError, format_exception_message
+from .exceptions import MilktkError, format_exception_message
 from .formatting import RichFormatter, create_formatter
 
 
-class PersonFromVidFormatter(logging.Formatter):
-    """Custom formatter for Person From Vid log messages."""
+class MilktkFormatter(logging.Formatter):
+    """Custom formatter for milktk log messages."""
 
     def __init__(self, include_timestamp: bool = True, include_module: bool = True):
         self.include_timestamp = include_timestamp
@@ -45,8 +45,8 @@ class PersonFromVidFormatter(logging.Formatter):
         level_color = level_colors.get(record.levelname, "white")
         parts.append(f"[{level_color}]{record.levelname}[/{level_color}]")
 
-        if self.include_module and record.name != "personfromvid":
-            module_name = record.name.replace("personfromvid.", "")
+        if self.include_module and record.name != "milktk":
+            module_name = record.name.replace("milktk.", "")
             parts.append(f"[dim]{module_name}[/dim]")
 
         # Format message
@@ -55,7 +55,7 @@ class PersonFromVidFormatter(logging.Formatter):
         # Handle exceptions specially
         if record.exc_info:
             exception = record.exc_info[1]
-            if isinstance(exception, PersonFromVidError):
+            if isinstance(exception, MilktkError):
                 message = format_exception_message(exception, include_traceback=False)
             else:
                 message += f"\n{self.formatException(record.exc_info)}"
@@ -87,8 +87,8 @@ class ProgressAwareHandler(RichHandler):
             self.handleError(record)
 
 
-class PersonFromVidLogger:
-    """Main logger class for Person From Vid."""
+class MilktkLogger:
+    """Main logger class for milktk."""
 
     def __init__(self, config: LoggingConfig):
         self.config = config
@@ -111,7 +111,7 @@ class PersonFromVidLogger:
             )
 
         # Configure root logger
-        root_logger = logging.getLogger("personfromvid")
+        root_logger = logging.getLogger("milktk")
         root_logger.setLevel(getattr(logging, self.config.level.value))
 
         # Clear any existing handlers
@@ -129,7 +129,7 @@ class PersonFromVidLogger:
         else:
             console_handler = logging.StreamHandler(sys.stderr)
             console_handler.setFormatter(
-                PersonFromVidFormatter(
+                MilktkFormatter(
                     include_timestamp=True, include_module=self.config.verbose
                 )
             )
@@ -169,8 +169,8 @@ class PersonFromVidLogger:
         """Get or create a logger for a specific module."""
         if name not in self._loggers:
             logger_name = (
-                f"personfromvid.{name}"
-                if not name.startswith("personfromvid")
+                f"milktk.{name}"
+                if not name.startswith("milktk")
                 else name
             )
             logger = logging.getLogger(logger_name)
@@ -182,7 +182,7 @@ class PersonFromVidLogger:
         """Log an exception with appropriate formatting."""
         logger = self.get_logger(logger_name)
 
-        if isinstance(exception, PersonFromVidError):
+        if isinstance(exception, MilktkError):
             # Use error level for our custom exceptions
             logger.error(
                 format_exception_message(
@@ -205,7 +205,7 @@ class PersonFromVidLogger:
         logging_level = getattr(logging, level.value)
 
         # Update all loggers
-        root_logger = logging.getLogger("personfromvid")
+        root_logger = logging.getLogger("milktk")
         root_logger.setLevel(logging_level)
 
         for handler in root_logger.handlers:
@@ -218,13 +218,13 @@ class PersonFromVidLogger:
 
 
 # Global logger instance
-_logger_instance: Optional[PersonFromVidLogger] = None
+_logger_instance: Optional[MilktkLogger] = None
 
 
-def setup_logging(config: LoggingConfig) -> PersonFromVidLogger:
+def setup_logging(config: LoggingConfig) -> MilktkLogger:
     """Set up global logging configuration."""
     global _logger_instance
-    _logger_instance = PersonFromVidLogger(config)
+    _logger_instance = MilktkLogger(config)
     return _logger_instance
 
 
@@ -245,7 +245,7 @@ def log_exception(exception: Exception, logger_name: str = "main") -> None:
         _logger_instance.log_exception(exception, logger_name)
     else:
         # Fallback to basic logging
-        logging.getLogger("personfromvid").exception("Error occurred")
+        logging.getLogger("milktk").exception("Error occurred")
 
 
 def log_progress(message: str, logger_name: str = "progress") -> None:

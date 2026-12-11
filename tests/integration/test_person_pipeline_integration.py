@@ -12,9 +12,9 @@ from unittest.mock import patch
 
 import pytest
 
-from personfromvid.core.pipeline import ProcessingPipeline
-from personfromvid.data import Config, ProcessingContext
-from personfromvid.data.constants import get_pipeline_step_names
+from milktk.core.pipeline import ProcessingPipeline
+from milktk.data import Config, ProcessingContext
+from milktk.data.constants import get_pipeline_step_names
 
 
 class TestPersonPipelineIntegration:
@@ -307,7 +307,7 @@ class TestPersonPipelineIntegration:
         )
 
         # Mock the ImageWriter to verify correct method is called
-        with patch('personfromvid.core.steps.output_generation.ImageWriter') as mock_writer_class:
+        with patch('milktk.core.steps.output_generation.ImageWriter') as mock_writer_class:
             mock_writer = mock_writer_class.return_value
             mock_writer.save_person_outputs.return_value = ["test_person_output.png"]
 

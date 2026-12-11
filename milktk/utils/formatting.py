@@ -1,4 +1,4 @@
-"""Formatting utilities for Person From Vid console output.
+"""Formatting utilities for milktk console output.
 
 This module provides structured, visually appealing output formatting
 with emojis, separators, and consistent styling across all processing steps.
@@ -100,11 +100,11 @@ class RichFormatter:
 
     def print_app_header(self, video_path: str) -> None:
         """Print the application header."""
-        from personfromvid import __version__
+        from milktk import __version__
 
-        self.console.print(f"\npersonfromvid v{__version__}  {video_path}")
+        self.console.print(f"\nmilktk v{__version__}  {video_path}")
         self.console.print()
-        self.console.print(f"{EMOJIS['app']} Person From Vid  v{__version__}")
+        self.console.print(f"{EMOJIS['app']} milktk  v{__version__}")
         self.console.print(
             "   AI-powered video frame extraction and pose categorization"
         )

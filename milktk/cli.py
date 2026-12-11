@@ -1,4 +1,4 @@
-"""Command-line interface for Person From Vid.
+"""Command-line interface for milktk.
 
 This module provides the main CLI entry point with argument parsing,
 configuration management, and progress display setup.
@@ -15,7 +15,7 @@ from rich.panel import Panel
 from rich.text import Text
 
 from .data.config import Config, LogLevel, load_config
-from .utils.exceptions import PersonFromVidError, ValidationError, format_exception_message
+from .utils.exceptions import MilktkError, ValidationError, format_exception_message
 from .utils.logging import get_logger, setup_logging
 from .utils.validation import validate_system_requirements, validate_video_file
 
@@ -37,17 +37,17 @@ def get_version() -> str:
     return __version__
 
 
-class PersonFromVidCommand(click.Command):
+class MilktkCommand(click.Command):
     """Click command that shows version in the help header."""
 
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        formatter.write_text(f"Person From Vid v{get_version()}")
+        formatter.write_text(f"milktk v{get_version()}")
         formatter.write_paragraph()
         super().format_help(ctx, formatter)
 
 
-@click.command(cls=PersonFromVidCommand)
-@click.version_option(version=get_version(), prog_name="Person From Vid")
+@click.command(cls=MilktkCommand)
+@click.version_option(version=get_version(), prog_name="milktk")
 @click.argument(
     "input_paths", type=click.Path(exists=True, path_type=Path), nargs=-1, required=False
 )
@@ -208,7 +208,7 @@ def main(
 ) -> None:
     """Extract and categorize high-quality frames containing people from video files.
 
-    Person From Vid analyzes video files to identify and extract frames showing people
+    milktk analyzes video files to identify and extract frames showing people
     in specific poses (standing, sitting, squatting) and head orientations (front,
     profile, looking directions). The tool uses AI models for face detection, pose
     estimation, and head pose analysis to automatically categorize and select the
@@ -221,40 +221,40 @@ def main(
     Examples:
 
         # Basic usage
-        personfromvid video.mp4
+        milktk video.mp4
 
         # Process a directory, including subdirectories
-        personfromvid ./videos --recursive
+        milktk ./videos --recursive
 
         # Review destinations before processing multiple directories
-        personfromvid ./videos ./more_videos --dry-run --output-dir ./dataset
+        milktk ./videos ./more_videos --dry-run --output-dir ./dataset
 
         # With custom output directory
-        personfromvid video.mp4 --output-dir ./extracted_frames
+        milktk video.mp4 --output-dir ./extracted_frames
 
         # High quality with verbose output
-        personfromvid video.mp4 --output-jpg-quality 98 --verbose
+        milktk video.mp4 --output-jpg-quality 98 --verbose
 
         # Use GPU acceleration with custom batch size
-        personfromvid video.mp4 --device gpu --batch-size 16
+        milktk video.mp4 --device gpu --batch-size 16
 
         # Resize output images to max 1024px dimension
-        personfromvid video.mp4 --resize 1024
+        milktk video.mp4 --resize 1024
 
         # Generate square crops with fixed 1:1 aspect ratio
-        personfromvid video.mp4 --crop-ratio 1:1
+        milktk video.mp4 --crop-ratio 1:1
 
         # Generate widescreen crops with 16:9 aspect ratio
-        personfromvid video.mp4 --crop-ratio 16:9 --output-dir ./widescreen_crops
+        milktk video.mp4 --crop-ratio 16:9 --output-dir ./widescreen_crops
 
         # Generate portrait crops with custom padding
-        personfromvid video.mp4 --crop-ratio 4:3 --crop-padding 0.3
+        milktk video.mp4 --crop-ratio 4:3 --crop-padding 0.3
 
         # Generate variable aspect ratio crops (preserve natural proportions)
-        personfromvid video.mp4 --crop-ratio any --crop-padding 0.2
+        milktk video.mp4 --crop-ratio any --crop-padding 0.2
 
         # Combine fixed aspect ratio with face restoration and resizing
-        personfromvid video.mp4 --crop-ratio 1:1 --face-restoration --resize 512
+        milktk video.mp4 --crop-ratio 1:1 --face-restoration --resize 512
 
     """
     # Keep --help and --version available without input paths.
@@ -262,7 +262,7 @@ def main(
         console.print(
             "[red]Error:[/red] At least one INPUT_PATH is required when not using --version"
         )
-        console.print("Try 'personfromvid --help' for help.")
+        console.print("Try 'milktk --help' for help.")
         sys.exit(1)
 
     # Set up signal handling
@@ -338,7 +338,7 @@ def main(
                 if not result.success:
                     if result.error_message == "Processing interrupted by user":
                         raise KeyboardInterrupt
-                    raise PersonFromVidError(f"Processing failed: {result.error_message}")
+                    raise MilktkError(f"Processing failed: {result.error_message}")
                 completed += 1
                 if getattr(result, "output_files", None) == []:
                     no_output.append(job.video_path)
@@ -363,7 +363,7 @@ def main(
         if failures:
             sys.exit(1)
 
-    except (PersonFromVidError, KeyboardInterrupt, Exception) as e:
+    except (MilktkError, KeyboardInterrupt, Exception) as e:
         handle_cli_error(e, processing_context, app_config, verbose)
         sys.exit(1)
 
@@ -475,7 +475,7 @@ def handle_cli_error(
         app_config: Application configuration (if loaded)
         verbose: Whether to show detailed error information
     """
-    if isinstance(error, PersonFromVidError):
+    if isinstance(error, MilktkError):
         error_msg = format_exception_message(error)
         console.print(f"[red]Error:[/red] {error_msg}")
     elif isinstance(error, KeyboardInterrupt):
@@ -614,7 +614,7 @@ def validate_inputs(
 def show_banner() -> None:
     """Show application banner."""
     version = get_version()
-    banner_text = Text("Person From Vid", style="bold blue")
+    banner_text = Text("milktk", style="bold blue")
     version_text = Text(f"v{version}", style="dim")
     subtitle_text = Text(
         "AI-powered video frame extraction and pose categorization", style="dim"

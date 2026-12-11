@@ -7,7 +7,7 @@
 ## Overview
 - **Complexity**: Moderate
 - **Risk Level**: Medium (involves refactoring complex image processing logic and state management)
-- **Key Dependencies**: `personfromvid/data/config.py`, `personfromvid/output/image_writer.py`, `personfromvid/cli.py`, Pydantic validation system
+- **Key Dependencies**: `milktk/data/config.py`, `milktk/output/image_writer.py`, `milktk/cli.py`, Pydantic validation system
 - **Estimated Effort**: 4-6 days
 - **Specification Sections**: Addresses all sections of the feature specification with comprehensive testing
 
@@ -32,14 +32,14 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 1.1.1 **Add `crop_ratio` field to OutputImageConfig** ✅ **COMPLETED**
   - *Hint*: Follow the pattern of `resize: Optional[int]` in `OutputImageConfig` class around line 440 in `config.py`
   - *Consider*: Field should be `Optional[str] = None` to indicate optional nature, with clear docstring
-  - *Files*: `personfromvid/data/config.py`
+  - *Files*: `milktk/data/config.py`
   - *Risk*: Low - adding optional field with default None maintains backward compatibility
   - **IMPLEMENTATION PLAN**:
     - **Field Definition**: Add `crop_ratio: Optional[str] = Field(default=None, description="Fixed aspect ratio for crops (e.g., '1:1', '16:9', '4:3')")`
     - **Placement**: Insert after `resize` field around line 422 to group related sizing options
     - **Validation**: Will be handled by separate validator task to maintain clean separation
   - **EXECUTION DETAILS**:
-    - **Code Location**: Line 424 in `personfromvid/data/config.py`
+    - **Code Location**: Line 424 in `milktk/data/config.py`
     - **Pattern Followed**: Identical to existing `resize: Optional[int]` field pattern
     - **Import Requirements**: None - uses existing `Optional` from typing imports
   
@@ -51,14 +51,14 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 1.1.2 **Add `default_crop_size` field to OutputImageConfig** ✅ **COMPLETED**
   - *Hint*: Similar to `resize` field but with different validation range and default value
   - *Consider*: Default should be 640 (larger than current hardcoded 512) to improve output quality while maintaining performance
-  - *Files*: `personfromvid/data/config.py`
+  - *Files*: `milktk/data/config.py`
   - *Risk*: Low-Medium - changing default size from 512px to 640px may affect user expectations
   - **IMPLEMENTATION PLAN**:
     - **Field Definition**: Add `default_crop_size: int = Field(default=640, ge=256, le=4096, description="Default crop size in pixels when crop_ratio is specified")`
     - **Validation Range**: 256-4096 pixels to match existing `resize` field constraints
     - **Integration Point**: This will replace hardcoded 512px references found in `image_writer.py` lines 567 and 580
   - **EXECUTION DETAILS**:
-    - **Code Location**: Line 432 in `personfromvid/data/config.py` 
+    - **Code Location**: Line 432 in `milktk/data/config.py` 
     - **Pattern Followed**: Similar to `resize` field but required with explicit default
     - **Validation**: Uses same ge=256, le=4096 range as resize field
 
@@ -72,7 +72,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 1.2.1 **Create crop_ratio dependency validator** ✅ **COMPLETED**
   - *Hint*: Use Pydantic `@model_validator(mode='after')` similar to existing validators in the config system
   - *Consider*: Validator should check that `crop_ratio` is only specified when `enable_pose_cropping` is True
-  - *Files*: `personfromvid/data/config.py`
+  - *Files*: `milktk/data/config.py`
   - *Risk*: Low - validation adds safety without affecting existing functionality
   - **IMPLEMENTATION PLAN**:
     - **Validator Function**: Create `@model_validator(mode='after') def validate_crop_ratio_dependency(self)`
@@ -92,7 +92,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 1.2.2 **Create aspect ratio format validator** ✅ **COMPLETED**
   - *Hint*: Use `@field_validator('crop_ratio')` to validate the string format before model validation
   - *Consider*: Parse "WxH" format, validate integers, check ratio range 0.1-100.0 as specified
-  - *Files*: `personfromvid/data/config.py`
+  - *Files*: `milktk/data/config.py`
   - *Risk*: Medium - parsing logic needs to handle various invalid formats gracefully
   - **IMPLEMENTATION PLAN**:
     - **Regex Pattern**: Use `r'^(\d+):(\d+)$'` to match "W:H" format exactly
@@ -106,7 +106,7 @@ This approach isolates complex geometric calculations, validates configuration e
     - **Pattern Matching**: Strict regex to validate integer:integer format only
     - **Integration**: Place after field definitions but before model validator to catch format issues early
   - **COMPLETION SUMMARY**:
-    - **Code Location**: Lines 444-470 in `personfromvid/data/config.py`
+    - **Code Location**: Lines 444-470 in `milktk/data/config.py`
     - **Regex Implementation**: `r'^(\d+):(\d+)$'` for strict W:H format validation
     - **Range Validation**: Calculates ratio and enforces 0.1-100.0 bounds as specified
     - **Error Messages**: Comprehensive error messages for format, type, and range errors
@@ -129,9 +129,9 @@ This approach isolates complex geometric calculations, validates configuration e
 *Spec Reference: New Calculation Module (`crop_utils.py`)*
 
 - [x] 2.1.1 **Create `crop_utils.py` module with parsing function** ✅ **COMPLETED**
-  - *Hint*: Create new file in `personfromvid/output/` directory alongside existing output modules
+  - *Hint*: Create new file in `milktk/output/` directory alongside existing output modules
   - *Consider*: Module should have no dependencies on application state, only standard library imports
-  - *Files*: `personfromvid/output/crop_utils.py` (new file)
+  - *Files*: `milktk/output/crop_utils.py` (new file)
   - *Risk*: Low - new isolated module with no side effects
   - **IMPLEMENTATION PLAN**:
     - **Module Structure**: Create with proper docstring, imports (typing, re, Optional, Tuple)
@@ -142,11 +142,11 @@ This approach isolates complex geometric calculations, validates configuration e
     - **Regex Pattern**: `r'^(\d+):(\d+)$'` for strict W:H integer format validation
     - **Validation Logic**: Extract width/height as integers, calculate ratio, enforce 0.1-100.0 bounds
     - **Error Handling**: Return None for invalid formats, ratios outside bounds, or parsing errors
-    - **Module Location**: `personfromvid/output/crop_utils.py` alongside existing output modules
+    - **Module Location**: `milktk/output/crop_utils.py` alongside existing output modules
     - **Dependencies**: Standard library only (re, typing) - no application state dependencies
     - **Integration Points**: Will be imported by ImageWriter in Phase 4 for aspect ratio processing
   - **COMPLETION SUMMARY**:
-    - **File Created**: `personfromvid/output/crop_utils.py` with complete implementation
+    - **File Created**: `milktk/output/crop_utils.py` with complete implementation
     - **Function Implemented**: `parse_aspect_ratio(ratio_str: str) -> Optional[Tuple[int, int]]` with comprehensive validation
     - **Regex Pattern**: `r'^(\d+):(\d+)$'` enforces strict W:H integer format
     - **Ratio Bounds**: Validates calculated ratio between 0.1 and 100.0 inclusive as specified
@@ -163,7 +163,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 2.1.2 **Implement fixed aspect ratio bbox calculation** ✅ **COMPLETED**
   - *Hint*: Core geometric algorithm handling center positioning, expansion/cropping, boundary constraints
   - *Consider*: Function must handle edge detection, overflow/underflow, aspect ratio preservation
-  - *Files*: `personfromvid/output/crop_utils.py`
+  - *Files*: `milktk/output/crop_utils.py`
   - *Risk*: High - complex geometric calculations with many edge cases
   - **IMPLEMENTATION PLAN**:
     - **Function Signature**: `def calculate_fixed_aspect_ratio_bbox(original_bbox: Tuple[int, int, int, int], image_dims: Tuple[int, int], aspect_ratio: Tuple[int, int]) -> Tuple[int, int, int, int]:`
@@ -201,7 +201,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 2.2.1 **Add bbox validation and normalization helpers** ✅ **COMPLETED**
   - *Hint*: Create utility functions to validate bbox coordinates and handle edge cases
   - *Consider*: Functions should ensure bbox integrity, handle coordinate clamping
-  - *Files*: `personfromvid/output/crop_utils.py`
+  - *Files*: `milktk/output/crop_utils.py`
   - *Risk*: Low - utility functions improve robustness
   - **IMPLEMENTATION PLAN**:
     - **Validation Function**: `def validate_bbox(bbox: Tuple[int, int, int, int], image_dims: Tuple[int, int]) -> bool:`
@@ -243,7 +243,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 3.1.1 **Create `ImageProcessor` class with existing logic** ✅ **COMPLETED**
   - *Hint*: Extract logic from `ImageWriter._crop_region` method (lines 531-619 in `image_writer.py`)
   - *Consider*: Class should handle cropping, resizing, face restoration while remaining stateless
-  - *Files*: `personfromvid/output/image_processor.py` (new file)
+  - *Files*: `milktk/output/image_processor.py` (new file)
   - *Risk*: Medium - complex image processing logic extraction requires careful testing
   - **IMPLEMENTATION PLAN**:
     - **Class Structure**: Create with `__init__(self, config: OutputImageConfig)` for configuration access
@@ -251,7 +251,7 @@ This approach isolates complex geometric calculations, validates configuration e
     - **Dependencies**: Import face restoration, PIL/CV2 image handling, maintain existing patterns
     - **Interface**: `def crop_and_resize(self, image: np.ndarray, bbox: Tuple[int, int, int, int], padding: float, use_face_restoration: bool = False) -> np.ndarray:`
   - **DETAILED EXECUTION PLAN**:
-    - **File Creation**: `personfromvid/output/image_processor.py` with proper imports and TYPE_CHECKING
+    - **File Creation**: `milktk/output/image_processor.py` with proper imports and TYPE_CHECKING
     - **Class Architecture**: Stateless design with config and logger initialization
     - **Face Restoration**: Extract and preserve exact `_get_face_restorer()` lazy loading logic
     - **Method Migration**: Line-by-line migration of `_crop_region` logic preserving exact behavior
@@ -286,7 +286,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 3.1.2 **Replace hardcoded 512px references with config** ✅ **COMPLETED**
   - *Hint*: Replace hardcoded values in lines 567 and 580 of `image_writer.py` with `config.output.image.default_crop_size`
   - *Consider*: This change affects sizing behavior - existing users may notice larger crops
-  - *Files*: `personfromvid/output/image_processor.py`
+  - *Files*: `milktk/output/image_processor.py`
   - *Risk*: Low-Medium - behavior change in default crop sizes
   - **IMPLEMENTATION PLAN**:
     - **Reference Replacement**: Use `self.config.default_crop_size` instead of hardcoded 512
@@ -311,7 +311,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 3.2.1 **Update ImageWriter to delegate to ImageProcessor** ✅ **COMPLETED**
   - *Hint*: Replace direct `_crop_region` calls with `ImageProcessor` instance
   - *Consider*: Maintain exact same output behavior to avoid breaking existing functionality
-  - *Files*: `personfromvid/output/image_writer.py`
+  - *Files*: `milktk/output/image_writer.py`
   - *Risk*: Medium - refactoring complex integration points
   - **IMPLEMENTATION PLAN**:
     - **Initialization**: Add `self.image_processor = ImageProcessor(self.config)` in `__init__`
@@ -356,7 +356,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 4.1.1 **Add aspect ratio calculation to ImageWriter** ✅ **COMPLETED**
   - *Hint*: Import `crop_utils` and use in `save_frame_outputs` when `crop_ratio` is configured
   - *Consider*: Store calculated crop regions in `FrameData.selections.crop_regions` with aspect ratio keys
-  - *Files*: `personfromvid/output/image_writer.py`
+  - *Files*: `milktk/output/image_writer.py`
   - *Risk*: Medium - complex integration with state management
   - **IMPLEMENTATION PLAN**:
     - **Import Integration**: Add `from .crop_utils import parse_aspect_ratio, calculate_fixed_aspect_ratio_bbox`
@@ -380,7 +380,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 4.1.2 **Implement crop region replacement logic** ✅ **COMPLETED**
   - *Hint*: When `crop_ratio` is set, fixed aspect ratio crops replace variable aspect ratio crops
   - *Consider*: Maintain existing padding and boundary handling while using new bbox calculations
-  - *Files*: `personfromvid/output/image_writer.py`
+  - *Files*: `milktk/output/image_writer.py`
   - *Risk*: Medium - behavior change affects output generation
   - **IMPLEMENTATION PLAN**:
     - **Replacement Logic**: Use fixed aspect ratio bbox instead of original detection bbox
@@ -404,7 +404,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 4.2.1 **Add `--crop-ratio` CLI parameter** ✅ **COMPLETED**
   - *Hint*: Follow existing click option patterns in `cli.py`, add after `--crop-padding` around line 118
   - *Consider*: Parameter should have clear help text and validation
-  - *Files*: `personfromvid/cli.py`
+  - *Files*: `milktk/cli.py`
   - *Risk*: Low - adding new CLI parameter
   - **IMPLEMENTATION PLAN**:
     - **Click Decorator**: Add `@click.option("--crop-ratio", type=str, help="Fixed aspect ratio for crops (e.g., '1:1', '16:9', '4:3')")`
@@ -425,7 +425,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 4.2.2 **Add CLI dependency validation** ✅ **COMPLETED**
   - *Hint*: Add validation in main function to ensure `--crop-ratio` requires `--crop` flag
   - *Consider*: Validation should occur early in CLI processing with clear error messages
-  - *Files*: `personfromvid/cli.py`
+  - *Files*: `milktk/cli.py`
   - *Risk*: Low - validation improves user experience
   - **IMPLEMENTATION PLAN**:
     - **Validation Logic**: Check if `crop_ratio` is specified but `crop` is False
@@ -434,7 +434,7 @@ This approach isolates complex geometric calculations, validates configuration e
   - **EXECUTION DETAILS**:
     - **Validation Logic Added**: Implemented early validation `if crop_ratio is not None and not crop:` after video path check
     - **Error Message Implemented**: Clear error message "[red]Error:[/red] --crop-ratio requires --crop flag to be enabled"
-    - **Help Integration**: Added "Try 'personfromvid --help' for help." guidance text
+    - **Help Integration**: Added "Try 'milktk --help' for help." guidance text
     - **Exit Behavior**: Proper sys.exit(1) for invalid combinations
     - **Placement Verification**: Positioned after video path validation and before signal handling for early catch
     - **Testing Verified**: 
@@ -448,7 +448,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 4.2.3 **Update CLI override logic** ✅ **COMPLETED**
   - *Hint*: Add `crop_ratio` handling to `_apply_output_overrides` function around line 650
   - *Consider*: Follow existing pattern for optional parameters
-  - *Files*: `personfromvid/cli.py`  
+  - *Files*: `milktk/cli.py`  
   - *Risk*: Low - standard override pattern
   - **IMPLEMENTATION PLAN**:
     - **Override Logic**: Add `if cli_args["crop_ratio"]: config.output.image.crop_ratio = cli_args["crop_ratio"]`
@@ -511,7 +511,7 @@ This approach isolates complex geometric calculations, validates configuration e
 - [x] 4.3.2 **Update CLI help and documentation** ✅ **COMPLETED**
   - *Hint*: Ensure CLI help text is clear and examples are provided
   - *Consider*: Document integration with existing flags and configuration
-  - *Files*: `personfromvid/cli.py`, potentially README updates
+  - *Files*: `milktk/cli.py`, potentially README updates
   - *Risk*: Low - documentation improvements
   - **IMPLEMENTATION PLAN**:
     - **Help Text Enhancement**: Ensure clear examples and requirements

@@ -1,4 +1,4 @@
-"""Models package for Person From Vid.
+"""Models package for milktk.
 
 This package contains AI model management, configuration, and inference components.
 """

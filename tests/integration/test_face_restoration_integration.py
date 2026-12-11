@@ -12,11 +12,11 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from personfromvid.data.config import DeviceType, get_default_config
-from personfromvid.models.face_restorer import FaceRestorer, create_face_restorer
-from personfromvid.models.model_configs import ModelConfigs
-from personfromvid.models.model_manager import ModelManager
-from personfromvid.utils.exceptions import FaceRestorationError
+from milktk.data.config import DeviceType, get_default_config
+from milktk.models.face_restorer import FaceRestorer, create_face_restorer
+from milktk.models.model_configs import ModelConfigs
+from milktk.models.model_manager import ModelManager
+from milktk.utils.exceptions import FaceRestorationError
 
 
 class TestFaceRestorerIntegration(unittest.TestCase):
@@ -52,7 +52,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
         self.assertEqual(model_file.filename, "GFPGANv1.4.pth")
         self.assertIn("github.com", model_file.url)
 
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_face_restorer_initialization_with_model_manager(self, mock_get_manager):
         """Test FaceRestorer initialization integrates with model management system."""
         # Arrange
@@ -73,7 +73,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
             self.assertEqual(restorer.model_path, mock_model_path)
             self.assertIsNotNone(restorer.model_config)
 
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_face_restorer_device_management_integration(self, mock_get_manager):
         """Test FaceRestorer device management with real device detection."""
         # Arrange
@@ -94,7 +94,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
             restorer_auto = FaceRestorer(device="auto")
             self.assertIn(restorer_auto.device, ["cpu", "cuda"])
 
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_face_restorer_error_handling_integration(self, mock_get_manager):
         """Test FaceRestorer error handling in integration scenarios."""
         # Arrange
@@ -116,7 +116,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
             with self.assertRaises(FaceRestorationError):
                 restorer.restore_face(None, 512)
 
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_face_restorer_fallback_mechanism_integration(self, mock_get_manager):
         """Test FaceRestorer fallback mechanism in integration context."""
         # Arrange
@@ -140,7 +140,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
     def test_create_face_restorer_integration(self):
         """Test create_face_restorer factory function integration."""
         # Test with default parameters
-        with patch('personfromvid.models.face_restorer.FaceRestorer') as mock_restorer:
+        with patch('milktk.models.face_restorer.FaceRestorer') as mock_restorer:
             mock_instance = Mock()
             mock_restorer.return_value = mock_instance
 
@@ -153,7 +153,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
             )
             self.assertEqual(result, mock_instance)
 
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_face_restorer_model_info_integration(self, mock_get_manager):
         """Test get_model_info method in integration context."""
         # Arrange
@@ -179,7 +179,7 @@ class TestFaceRestorerIntegration(unittest.TestCase):
             self.assertIn("supported_devices", model_config_info)
             self.assertIn("cpu", model_config_info["supported_devices"])
 
-    @patch('personfromvid.models.face_restorer.get_model_manager')
+    @patch('milktk.models.face_restorer.get_model_manager')
     def test_face_restorer_memory_management_integration(self, mock_get_manager):
         """Test FaceRestorer memory management and cleanup."""
         # Arrange
@@ -215,7 +215,7 @@ class TestFaceRestorerConfigurationIntegration(unittest.TestCase):
         config = get_default_config()
 
         # Test that FaceRestorer can use real config
-        with patch('personfromvid.models.face_restorer.get_model_manager') as mock_get_manager:
+        with patch('milktk.models.face_restorer.get_model_manager') as mock_get_manager:
             mock_manager = Mock()
             mock_model_path = Path("/mock/model.pth")
             mock_manager.ensure_model_available.return_value = mock_model_path

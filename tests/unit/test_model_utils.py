@@ -7,8 +7,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from personfromvid.models import model_utils
-from personfromvid.models.model_configs import ModelConfigs
+from milktk.models import model_utils
+from milktk.models.model_configs import ModelConfigs
 
 
 class TestVerifyFileIntegrity:

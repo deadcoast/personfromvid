@@ -1,4 +1,4 @@
-"""Model management system for Person From Vid.
+"""Model management system for milktk.
 
 Simple model downloading and caching with automatic availability checking.
 """

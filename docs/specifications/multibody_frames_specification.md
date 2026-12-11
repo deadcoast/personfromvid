@@ -29,7 +29,7 @@ The feature will be considered successfully implemented when:
 
 ### 2.1. Functional Requirements
 
-- **`Person` Data Model:** Introduce a `Person` dataclass in a new `personfromvid/data/person.py` module. It must contain the following fields:
+- **`Person` Data Model:** Introduce a `Person` dataclass in a new `milktk/data/person.py` module. It must contain the following fields:
   - `person_id: int`: A zero-based index identifying the person within the frame, ordered from left to right based on the horizontal position of the body's bounding box.
   - `face: FaceDetection | FaceUnknown`: The associated face detection. `FaceUnknown` is a singleton sentinel object used when a face is not detected for a given person.
   - `body: PoseDetection | BodyUnknown`: The associated body pose detection. `BodyUnknown` is a singleton sentinel object used when a body is not detected.
@@ -112,24 +112,24 @@ The feature will be considered successfully implemented when:
 ### 3.2. Affected Components
 
 - **New Files:**
-  - `personfromvid/data/person.py`
-  - `personfromvid/analysis/person_builder.py`
-  - `personfromvid/analysis/person_selector.py`
-  - `personfromvid/core/steps/person_building.py`
-  - `personfromvid/core/steps/person_selection.py` (new pipeline step)
+  - `milktk/data/person.py`
+  - `milktk/analysis/person_builder.py`
+  - `milktk/analysis/person_selector.py`
+  - `milktk/core/steps/person_building.py`
+  - `milktk/core/steps/person_selection.py` (new pipeline step)
 - **Modified Files:**
-  - `personfromvid/data/frame_data.py` (persons field, serialization)
-  - `personfromvid/data/detection_results.py` (QualityMetrics.method field)
-  - `personfromvid/data/constants.py` (QualityMethod enum)
-  - `personfromvid/data/config.py` (PersonSelectionCriteria and enable flag)
-  - `personfromvid/analysis/quality_assessor.py` (bbox quality assessment)
-  - `personfromvid/core/steps/quality_assessment.py` (inferred quality logic)
-  - `personfromvid/core/steps/output_generation.py` (PersonSelection input support)
-  - `personfromvid/core/pipeline.py` (conditional step selection)
-  - `personfromvid/output/naming_convention.py` (person_id support)
+  - `milktk/data/frame_data.py` (persons field, serialization)
+  - `milktk/data/detection_results.py` (QualityMetrics.method field)
+  - `milktk/data/constants.py` (QualityMethod enum)
+  - `milktk/data/config.py` (PersonSelectionCriteria and enable flag)
+  - `milktk/analysis/quality_assessor.py` (bbox quality assessment)
+  - `milktk/core/steps/quality_assessment.py` (inferred quality logic)
+  - `milktk/core/steps/output_generation.py` (PersonSelection input support)
+  - `milktk/core/pipeline.py` (conditional step selection)
+  - `milktk/output/naming_convention.py` (person_id support)
   - All associated unit and integration tests.
 - **Preserved Files (Backwards Compatibility):**
-  - `personfromvid/core/steps/frame_selection.py` (unchanged, for compatibility)
+  - `milktk/core/steps/frame_selection.py` (unchanged, for compatibility)
 
 ---
 
@@ -460,12 +460,12 @@ class PersonBuildingConfig:
 ### 5.5. Affected Components
 
 - **New Files:** 
-  - `personfromvid/analysis/person_selector.py` (PersonSelector class)
-  - `personfromvid/core/steps/person_selection.py` (PersonSelectionStep pipeline step)
+  - `milktk/analysis/person_selector.py` (PersonSelector class)
+  - `milktk/core/steps/person_selection.py` (PersonSelectionStep pipeline step)
 - **Modified Files:**
-  - `personfromvid/data/config.py` (add person selection configuration)
-  - `personfromvid/core/pipeline.py` (conditional step selection logic)
-  - `personfromvid/core/steps/output_generation.py` (PersonSelection input handling)
+  - `milktk/data/config.py` (add person selection configuration)
+  - `milktk/core/pipeline.py` (conditional step selection logic)
+  - `milktk/core/steps/output_generation.py` (PersonSelection input handling)
 
 ---
 

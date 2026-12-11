@@ -6,9 +6,9 @@ import warnings
 from pathlib import Path
 from unittest.mock import Mock
 
-from personfromvid.analysis.head_angle_classifier import HeadAngleClassifier
-from personfromvid.data.detection_results import HeadPoseResult
-from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+from milktk.analysis.head_angle_classifier import HeadAngleClassifier
+from milktk.data.detection_results import HeadPoseResult
+from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
 
 class TestHeadAngleClassifier:

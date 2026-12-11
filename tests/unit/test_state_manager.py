@@ -7,10 +7,10 @@ from unittest.mock import patch
 
 import pytest
 
-from personfromvid.core import StateManager
-from personfromvid.core.temp_manager import TempManager
-from personfromvid.data import Config, PipelineState, ProcessingContext, VideoMetadata
-from personfromvid.utils.exceptions import StateLoadError, StateSaveError
+from milktk.core import StateManager
+from milktk.core.temp_manager import TempManager
+from milktk.data import Config, PipelineState, ProcessingContext, VideoMetadata
+from milktk.utils.exceptions import StateLoadError, StateSaveError
 
 # Test constants
 TEST_FACE_MODEL = "scrfd_10g"
@@ -52,7 +52,7 @@ class TestStateManager:
     @pytest.fixture
     def processing_context(self, temp_video_file, temp_cache_dir):
         """Create ProcessingContext for testing."""
-        from personfromvid.data.config import StorageConfig
+        from milktk.data.config import StorageConfig
 
         # Create config with temporary cache directory
         storage_config = StorageConfig(cache_directory=temp_cache_dir)
@@ -60,7 +60,7 @@ class TestStateManager:
         output_dir = temp_video_file.parent / 'test_output'
 
         # We need a real TempManager for StateManager tests as it deals with file paths
-        with patch('personfromvid.core.temp_manager.TempManager') as MockTempManager:
+        with patch('milktk.core.temp_manager.TempManager') as MockTempManager:
             # Create a real temp manager instance to be returned by the mock
             real_temp_manager = TempManager(str(temp_video_file), config)
             real_temp_manager.create_temp_structure()
@@ -245,7 +245,7 @@ class TestStateManager:
             assert manager.can_resume() is True
 
             # Complete all steps to make pipeline fully completed
-            from personfromvid.data.constants import get_pipeline_step_names
+            from milktk.data.constants import get_pipeline_step_names
             all_steps = get_pipeline_step_names()
             for step in all_steps:
                 sample_pipeline_state.complete_step(step)

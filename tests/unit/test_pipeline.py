@@ -9,14 +9,14 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from personfromvid.core.pipeline import (
+from milktk.core.pipeline import (
     PipelineStatus,
     ProcessingPipeline,
     ProcessingResult,
 )
-from personfromvid.data import Config, ProcessingContext, VideoMetadata
-from personfromvid.data.constants import get_total_pipeline_steps
-from personfromvid.utils.exceptions import (
+from milktk.data import Config, ProcessingContext, VideoMetadata
+from milktk.data.constants import get_total_pipeline_steps
+from milktk.utils.exceptions import (
     InterruptionError,
     StateManagementError,
     VideoFileError,
@@ -33,7 +33,7 @@ def processing_context(temp_video_file, sample_config):
     """Create ProcessingContext for testing."""
     output_dir = Path(temp_video_file).parent / 'test_output'
 
-    with patch('personfromvid.core.temp_manager.TempManager'):
+    with patch('milktk.core.temp_manager.TempManager'):
         # Configure any necessary mock behavior on mock_temp_manager here
 
         context = ProcessingContext(
@@ -97,7 +97,7 @@ class TestProcessingPipeline:
         """Test pipeline initialization with invalid video file."""
         # ProcessingContext now validates file existence, so we expect FileNotFoundError
         with pytest.raises(FileNotFoundError, match="Video file does not exist"):
-            with patch('personfromvid.core.temp_manager.TempManager'):
+            with patch('milktk.core.temp_manager.TempManager'):
                 ProcessingContext(
                     video_path=Path("/nonexistent/video.mp4"),
                     video_base_name="video",
@@ -111,7 +111,7 @@ class TestProcessingPipeline:
             empty_file = f.name
 
         try:
-            with patch('personfromvid.core.temp_manager.TempManager'):
+            with patch('milktk.core.temp_manager.TempManager'):
                 context = ProcessingContext(
                     video_path=Path(empty_file),
                     video_base_name=Path(empty_file).stem,
@@ -171,8 +171,8 @@ class TestProcessingPipeline:
         assert status.is_running is True
         assert status.can_resume is True
 
-    @patch('personfromvid.core.state_manager.StateManager')
-    @patch('personfromvid.core.video_processor.VideoProcessor')
+    @patch('milktk.core.state_manager.StateManager')
+    @patch('milktk.core.video_processor.VideoProcessor')
     def test_initialize_state_management_existing_state(self, mock_video_processor_class, mock_state_manager_class, processing_context):
         """Test state management initialization with existing state."""
         mock_state_manager = Mock()
@@ -187,8 +187,8 @@ class TestProcessingPipeline:
         assert pipeline.state == mock_existing_state
         mock_state_manager.load_state.assert_called_once()
 
-    @patch('personfromvid.core.state_manager.StateManager')
-    @patch('personfromvid.core.video_processor.VideoProcessor')
+    @patch('milktk.core.state_manager.StateManager')
+    @patch('milktk.core.video_processor.VideoProcessor')
     def test_initialize_state_management_no_existing_state(self, mock_video_processor_class, mock_state_manager_class, processing_context):
         """Test state management initialization without existing state."""
         # Mock video processor to avoid ffprobe issues
@@ -234,7 +234,7 @@ class TestProcessingPipeline:
             mock_metadata.assert_called_once()
             mock_hash.assert_called_once()
 
-    @patch('personfromvid.core.video_processor.VideoProcessor')
+    @patch('milktk.core.video_processor.VideoProcessor')
     def test_extract_video_metadata(self, mock_video_processor_class, processing_context):
         """Test video metadata extraction."""
         # Set up mock video processor
@@ -265,7 +265,7 @@ class TestProcessingPipeline:
         assert metadata.height == 1080
         assert metadata.codec == "h264"
 
-    @patch('personfromvid.core.video_processor.VideoProcessor')
+    @patch('milktk.core.video_processor.VideoProcessor')
     def test_calculate_video_hash(self, mock_video_processor_class, processing_context):
         """Test video hash calculation."""
         # Set up mock video processor
@@ -288,7 +288,7 @@ class TestProcessingPipeline:
         hash_value2 = pipeline._calculate_video_hash()
         assert hash_value == hash_value2
 
-    @patch('personfromvid.core.state_manager.StateManager')
+    @patch('milktk.core.state_manager.StateManager')
     def test_save_current_state(self, mock_state_manager_class, processing_context):
         """Test saving current state."""
         mock_state_manager = Mock()
@@ -311,7 +311,7 @@ class TestProcessingPipeline:
         # Should not raise exception
         pipeline._save_current_state()
 
-    @patch('personfromvid.core.state_manager.StateManager')
+    @patch('milktk.core.state_manager.StateManager')
     def test_process_new_video(self, mock_state_manager_class, processing_context):
         """Test processing new video from start."""
         mock_state_manager = Mock()
@@ -333,7 +333,7 @@ class TestProcessingPipeline:
             mock_execute.assert_called_once_with()
             assert result == mock_result
 
-    @patch('personfromvid.core.state_manager.StateManager')
+    @patch('milktk.core.state_manager.StateManager')
     def test_process_resume_existing(self, mock_state_manager_class, processing_context):
         """Test processing with resume from existing state."""
         mock_state = Mock()
@@ -357,7 +357,7 @@ class TestProcessingPipeline:
             mock_execute.assert_called_once_with(start_from="face_detection")
             assert result == mock_result
 
-    @patch('personfromvid.core.state_manager.StateManager')
+    @patch('milktk.core.state_manager.StateManager')
     def test_process_interruption(self, mock_state_manager_class, processing_context):
         """Test processing with interruption."""
         mock_state_manager = Mock()
@@ -378,7 +378,7 @@ class TestProcessingPipeline:
             assert result.success is False
             assert "interrupted" in result.error_message.lower()
 
-    @patch('personfromvid.core.state_manager.StateManager')
+    @patch('milktk.core.state_manager.StateManager')
     def test_resume_method(self, mock_state_manager_class, processing_context):
         """Test the resume method."""
         mock_state = Mock()
@@ -400,8 +400,8 @@ class TestProcessingPipeline:
             mock_execute.assert_called_once_with(start_from="pose_analysis")
             assert result == mock_result
 
-    @patch('personfromvid.core.state_manager.StateManager')
-    @patch('personfromvid.core.video_processor.VideoProcessor')
+    @patch('milktk.core.state_manager.StateManager')
+    @patch('milktk.core.video_processor.VideoProcessor')
     def test_resume_no_resumable_state(self, mock_video_processor_class, mock_state_manager_class, processing_context):
         """Test resume when no resumable state exists."""
         # Mock video processor to avoid ffprobe issues
@@ -429,7 +429,7 @@ class TestProcessingPipeline:
         pipeline.state = Mock()
 
         # Mock the step initialization instead of calling pipeline methods directly
-        with patch('personfromvid.core.steps.InitializationStep') as mock_init_step_class:
+        with patch('milktk.core.steps.InitializationStep') as mock_init_step_class:
             mock_init_step = Mock()
             mock_init_step.step_name = "initialization"
             mock_init_step_class.return_value = mock_init_step
@@ -446,15 +446,15 @@ class TestProcessingPipeline:
         pipeline = ProcessingPipeline(context=processing_context)
 
         # Mock all step classes at the import level in pipeline module
-        with patch('personfromvid.core.pipeline.InitializationStep') as mock_init, \
-             patch('personfromvid.core.pipeline.FrameExtractionStep') as mock_frame, \
-             patch('personfromvid.core.pipeline.FaceDetectionStep') as mock_face, \
-             patch('personfromvid.core.pipeline.PoseAnalysisStep') as mock_pose, \
-             patch('personfromvid.core.pipeline.PersonBuildingStep') as mock_person_building, \
-             patch('personfromvid.core.pipeline.CloseupDetectionStep') as mock_closeup, \
-             patch('personfromvid.core.pipeline.QualityAssessmentStep') as mock_quality, \
-             patch('personfromvid.core.pipeline.PersonSelectionStep') as mock_selection, \
-             patch('personfromvid.core.pipeline.OutputGenerationStep') as mock_output:
+        with patch('milktk.core.pipeline.InitializationStep') as mock_init, \
+             patch('milktk.core.pipeline.FrameExtractionStep') as mock_frame, \
+             patch('milktk.core.pipeline.FaceDetectionStep') as mock_face, \
+             patch('milktk.core.pipeline.PoseAnalysisStep') as mock_pose, \
+             patch('milktk.core.pipeline.PersonBuildingStep') as mock_person_building, \
+             patch('milktk.core.pipeline.CloseupDetectionStep') as mock_closeup, \
+             patch('milktk.core.pipeline.QualityAssessmentStep') as mock_quality, \
+             patch('milktk.core.pipeline.PersonSelectionStep') as mock_selection, \
+             patch('milktk.core.pipeline.OutputGenerationStep') as mock_output:
 
             # Set up mock step returns
             for mock_step_class in [mock_init, mock_frame, mock_face, mock_pose,
@@ -501,15 +501,15 @@ class TestProcessingPipeline:
         pipeline.state.get_step_progress.side_effect = mock_get_step_progress
 
         # Mock all step classes at the import level in pipeline module
-        with patch('personfromvid.core.pipeline.InitializationStep') as mock_init, \
-             patch('personfromvid.core.pipeline.FrameExtractionStep') as mock_frame, \
-             patch('personfromvid.core.pipeline.FaceDetectionStep') as mock_face, \
-             patch('personfromvid.core.pipeline.PoseAnalysisStep') as mock_pose, \
-             patch('personfromvid.core.pipeline.PersonBuildingStep') as mock_person_building, \
-             patch('personfromvid.core.pipeline.CloseupDetectionStep') as mock_closeup, \
-             patch('personfromvid.core.pipeline.QualityAssessmentStep') as mock_quality, \
-             patch('personfromvid.core.pipeline.PersonSelectionStep') as mock_selection, \
-             patch('personfromvid.core.pipeline.OutputGenerationStep') as mock_output, \
+        with patch('milktk.core.pipeline.InitializationStep') as mock_init, \
+             patch('milktk.core.pipeline.FrameExtractionStep') as mock_frame, \
+             patch('milktk.core.pipeline.FaceDetectionStep') as mock_face, \
+             patch('milktk.core.pipeline.PoseAnalysisStep') as mock_pose, \
+             patch('milktk.core.pipeline.PersonBuildingStep') as mock_person_building, \
+             patch('milktk.core.pipeline.CloseupDetectionStep') as mock_closeup, \
+             patch('milktk.core.pipeline.QualityAssessmentStep') as mock_quality, \
+             patch('milktk.core.pipeline.PersonSelectionStep') as mock_selection, \
+             patch('milktk.core.pipeline.OutputGenerationStep') as mock_output, \
              patch.object(pipeline, '_save_current_state'), \
              patch.object(pipeline, '_create_success_result') as mock_result:
 
@@ -559,15 +559,15 @@ class TestProcessingPipeline:
         pipeline.state.get_step_progress.side_effect = mock_get_step_progress
 
         # Mock all step classes at the import level in pipeline module
-        with patch('personfromvid.core.pipeline.InitializationStep') as mock_init, \
-             patch('personfromvid.core.pipeline.FrameExtractionStep') as mock_frame, \
-             patch('personfromvid.core.pipeline.FaceDetectionStep') as mock_face, \
-             patch('personfromvid.core.pipeline.PoseAnalysisStep') as mock_pose, \
-             patch('personfromvid.core.pipeline.PersonBuildingStep') as mock_person_building, \
-             patch('personfromvid.core.pipeline.CloseupDetectionStep') as mock_closeup, \
-             patch('personfromvid.core.pipeline.QualityAssessmentStep') as mock_quality, \
-             patch('personfromvid.core.pipeline.PersonSelectionStep') as mock_selection, \
-             patch('personfromvid.core.pipeline.OutputGenerationStep') as mock_output, \
+        with patch('milktk.core.pipeline.InitializationStep') as mock_init, \
+             patch('milktk.core.pipeline.FrameExtractionStep') as mock_frame, \
+             patch('milktk.core.pipeline.FaceDetectionStep') as mock_face, \
+             patch('milktk.core.pipeline.PoseAnalysisStep') as mock_pose, \
+             patch('milktk.core.pipeline.PersonBuildingStep') as mock_person_building, \
+             patch('milktk.core.pipeline.CloseupDetectionStep') as mock_closeup, \
+             patch('milktk.core.pipeline.QualityAssessmentStep') as mock_quality, \
+             patch('milktk.core.pipeline.PersonSelectionStep') as mock_selection, \
+             patch('milktk.core.pipeline.OutputGenerationStep') as mock_output, \
              patch.object(pipeline, '_save_current_state'), \
              patch.object(pipeline, '_create_success_result') as mock_result:
 
@@ -628,15 +628,15 @@ class TestProcessingPipeline:
         pipeline.state.get_step_progress.side_effect = mock_get_step_progress
 
         # Mock all step classes at the import level in pipeline module
-        with patch('personfromvid.core.pipeline.InitializationStep') as mock_init, \
-             patch('personfromvid.core.pipeline.FrameExtractionStep') as mock_frame, \
-             patch('personfromvid.core.pipeline.FaceDetectionStep') as mock_face, \
-             patch('personfromvid.core.pipeline.PoseAnalysisStep') as mock_pose, \
-             patch('personfromvid.core.pipeline.PersonBuildingStep') as mock_person_building, \
-             patch('personfromvid.core.pipeline.CloseupDetectionStep') as mock_closeup, \
-             patch('personfromvid.core.pipeline.QualityAssessmentStep') as mock_quality, \
-             patch('personfromvid.core.pipeline.PersonSelectionStep') as mock_selection, \
-             patch('personfromvid.core.pipeline.OutputGenerationStep') as mock_output, \
+        with patch('milktk.core.pipeline.InitializationStep') as mock_init, \
+             patch('milktk.core.pipeline.FrameExtractionStep') as mock_frame, \
+             patch('milktk.core.pipeline.FaceDetectionStep') as mock_face, \
+             patch('milktk.core.pipeline.PoseAnalysisStep') as mock_pose, \
+             patch('milktk.core.pipeline.PersonBuildingStep') as mock_person_building, \
+             patch('milktk.core.pipeline.CloseupDetectionStep') as mock_closeup, \
+             patch('milktk.core.pipeline.QualityAssessmentStep') as mock_quality, \
+             patch('milktk.core.pipeline.PersonSelectionStep') as mock_selection, \
+             patch('milktk.core.pipeline.OutputGenerationStep') as mock_output, \
              patch.object(pipeline, '_save_current_state'), \
              patch.object(pipeline, '_create_success_result') as mock_result:
 
@@ -675,7 +675,7 @@ class TestProcessingPipeline:
         pipeline.state.is_step_completed.return_value = False
         pipeline._interrupted = True  # Simulate interruption
 
-        with patch('personfromvid.core.steps.InitializationStep') as mock_init:
+        with patch('milktk.core.steps.InitializationStep') as mock_init:
             mock_step = Mock()
             mock_step.step_name = "initialization"
             mock_init.return_value = mock_step

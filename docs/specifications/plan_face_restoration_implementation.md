@@ -23,12 +23,12 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Technical Implementation Details*
 
 - [x] 1.1.1 **Add REALESRGAN_X4PLUS model metadata to ModelConfigs** ✅ COMPLETED
-  - *Hint*: Follow existing model patterns in `personfromvid/models/model_configs.py` lines 66-98 (SCRFD models), lines 133-165 (YOLO models)
+  - *Hint*: Follow existing model patterns in `milktk/models/model_configs.py` lines 66-98 (SCRFD models), lines 133-165 (YOLO models)
   - *Consider*: Model file size (67MB), SHA256 hash verification, device compatibility, and dependency requirements
-  - *Files*: `personfromvid/models/model_configs.py`
+  - *Files*: `milktk/models/model_configs.py`
   - *Risk*: Model download URL changes, hash verification issues, dependency conflicts with existing PyTorch
   - **IMPLEMENTATION COMPLETED**:
-    - ✅ **Added REALESRGAN_X4PLUS model configuration to personfromvid/models/model_configs.py**
+    - ✅ **Added REALESRGAN_X4PLUS model configuration to milktk/models/model_configs.py**
     - ✅ **Created new "Image Restoration Models" section after Head Pose models**
     - ✅ **Configured ModelMetadata with exact specification requirements**:
       - name: "realesrgan_x4plus"
@@ -77,9 +77,9 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Technical Approach - Face Restorer Class*
 
 - [x] 1.2.1 **Create FaceRestorer class with device-aware initialization** ✅ COMPLETED
-  - *Hint*: Follow FaceDetector pattern from `personfromvid/models/face_detector.py` lines 34-98 (initialization and device resolution)
+  - *Hint*: Follow FaceDetector pattern from `milktk/models/face_detector.py` lines 34-98 (initialization and device resolution)
   - *Consider*: Device management, model loading patterns, error handling, and memory management
-  - *Files*: `personfromvid/models/face_restorer.py` (create new)
+  - *Files*: `milktk/models/face_restorer.py` (create new)
   - *Risk*: GPU memory issues, model loading failures, device switching complexity
   - **IMPLEMENTATION PLAN**:
     - **Class Structure**:
@@ -109,7 +109,7 @@ The implementation is divided into three incremental phases that build functiona
       - **Test File**: `tests/integration/test_face_restoration_integration.py` (create new)
       - **Implementation Approach**: Test complete FaceRestorer workflow with real model downloads and device switching
   - **IMPLEMENTATION COMPLETED**:
-    - ✅ **Created FaceRestorer class in personfromvid/models/face_restorer.py**
+    - ✅ **Created FaceRestorer class in milktk/models/face_restorer.py**
     - ✅ **Device-aware initialization with AUTO resolution**: Support for CPU/GPU/AUTO device types with torch.cuda.is_available() detection
     - ✅ **Lazy model loading pattern**: _load_model() method with comprehensive error handling and fallback mechanisms
     - ✅ **ModelManager integration**: Uses ModelManager.ensure_model_available() for model download/cache, follows existing patterns
@@ -118,7 +118,7 @@ The implementation is divided into three incremental phases that build functiona
     - ✅ **Comprehensive error handling**: FaceRestorationError with fallback to Lanczos-only processing
     - ✅ **Memory management**: CUDA memory cleanup, proper model lifecycle management
     - ✅ **Factory function**: create_face_restorer() following existing model patterns
-    - ✅ **Module integration**: Added to personfromvid/models/__init__.py with proper exports
+    - ✅ **Module integration**: Added to milktk/models/__init__.py with proper exports
     - ✅ **Unit test coverage**: 19 comprehensive unit tests covering initialization, device management, model loading, restoration functionality
     - ✅ **Integration test coverage**: 10 integration tests covering end-to-end scenarios, error handling, configuration compatibility
     - ✅ **All tests passing**: Complete validation of FaceRestorer functionality
@@ -127,9 +127,9 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Requirements - Three-Stage Processing*
 
 - [x] 1.3.1 **Implement restore_face method with 4x upscaling and strength blending** ✅ COMPLETED
-  - *Hint*: Follow processing patterns from `personfromvid/output/image_writer.py` lines 500-572 for image processing workflows
+  - *Hint*: Follow processing patterns from `milktk/output/image_writer.py` lines 500-572 for image processing workflows
   - *Consider*: Target size calculation (max(512, resize_config)), preprocessing steps, strength blending algorithm
-  - *Files*: `personfromvid/models/face_restorer.py`
+  - *Files*: `milktk/models/face_restorer.py`
   - *Risk*: Memory usage during 4x upscaling, image format compatibility, strength blending artifacts
   - **IMPLEMENTATION PLAN**:
     - **Core Method Structure**:
@@ -158,7 +158,7 @@ The implementation is divided into three incremental phases that build functiona
       - **Test File**: `tests/integration/test_face_restoration_integration.py` (extend existing)
       - **Implementation Approach**: Real model testing with actual image processing and memory profiling
   - **IMPLEMENTATION COMPLETED**:
-    - ✅ **Complete restore_face method implemented in personfromvid/models/face_restorer.py**
+    - ✅ **Complete restore_face method implemented in milktk/models/face_restorer.py**
     - ✅ **Three-stage processing workflow**: Lanczos resize → Real-ESRGAN 4x upscale → downscale + strength blending
     - ✅ **Strength blending formula**: `final = (strength × restored) + ((1-strength) × original)` per specification
     - ✅ **4x upscaling with Real-ESRGAN**: Uses `self._realesrgan.enhance(resized_original, outscale=4)` 
@@ -193,9 +193,9 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Technical Approach - Configuration Extension*
 
 - [x] 2.1.1 **Add face restoration settings to OutputImageConfig** ✅ COMPLETED
-  - *Hint*: Follow existing configuration patterns in `personfromvid/data/config.py` lines 385-444 (OutputImageConfig structure)
+  - *Hint*: Follow existing configuration patterns in `milktk/data/config.py` lines 385-444 (OutputImageConfig structure)
   - *Consider*: Default values (enabled=True, strength=0.8), validation ranges, backward compatibility
-  - *Files*: `personfromvid/data/config.py`
+  - *Files*: `milktk/data/config.py`
   - *Risk*: Configuration validation breaking existing setups, default values impacting performance
   - **IMPLEMENTATION PLAN**:
     - **Configuration Fields**:
@@ -227,7 +227,7 @@ The implementation is divided into three incremental phases that build functiona
     - **Backward Compatibility**: Default values ensure existing configurations continue working unchanged
     - **Test Coverage**: Unit tests for field validation, integration tests for configuration parsing
   - **IMPLEMENTATION COMPLETED**:
-    - ✅ **Configuration fields added to OutputImageConfig** in personfromvid/data/config.py (lines 405-415)
+    - ✅ **Configuration fields added to OutputImageConfig** in milktk/data/config.py (lines 405-415)
     - ✅ **face_restoration_enabled: bool = Field(default=True)**: Enable/disable face restoration per specification
     - ✅ **face_restoration_strength: float = Field(default=0.8, ge=0.0, le=1.0)**: Strength control with validation
     - ✅ **Pydantic validation**: Proper Field constraints ensure strength values are in valid range [0.0, 1.0]
@@ -242,9 +242,9 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Technical Approach - Pipeline Integration*
 
 - [x] 2.2.1 **Modify ImageWriter._crop_region method to support face restoration** ✅ COMPLETED
-  - *Hint*: Enhance existing `_crop_region` method in `personfromvid/output/image_writer.py` lines 500-557
+  - *Hint*: Enhance existing `_crop_region` method in `milktk/output/image_writer.py` lines 500-557
   - *Consider*: When to apply face restoration (face crops only), target size calculation, error handling and fallback
-  - *Files*: `personfromvid/output/image_writer.py`
+  - *Files*: `milktk/output/image_writer.py`
   - *Risk*: Performance impact on all image processing, memory usage increase, fallback logic complexity
   - **IMPLEMENTATION PLAN**:
     - **Method Enhancement**:
@@ -304,14 +304,14 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Technical Approach - Model Manager Integration*
 
 - [x] 2.3.1 **Integrate FaceRestorer with existing model management system** ✅ COMPLETED
-  - *Hint*: Follow model integration patterns from `personfromvid/models/__init__.py` and model factory functions
+  - *Hint*: Follow model integration patterns from `milktk/models/__init__.py` and model factory functions
   - *Consider*: Model lifecycle management, device switching, error propagation, memory cleanup
-  - *Files*: `personfromvid/models/__init__.py`, `personfromvid/models/face_restorer.py`
+  - *Files*: `milktk/models/__init__.py`, `milktk/models/face_restorer.py`
   - *Risk*: Model loading failures, device compatibility issues, memory leaks from model caching
   - **IMPLEMENTATION COMPLETED**:
-    - ✅ **Factory Function**: `create_face_restorer()` implemented in personfromvid/models/face_restorer.py (lines 280-302)
-    - ✅ **Module Integration**: Proper imports/exports added to personfromvid/models/__init__.py (lines 8, 36-37)
-    - ✅ **Error Handling**: `FaceRestorationError` defined in personfromvid/utils/exceptions.py (line 108) with error code PFV_207
+    - ✅ **Factory Function**: `create_face_restorer()` implemented in milktk/models/face_restorer.py (lines 280-302)
+    - ✅ **Module Integration**: Proper imports/exports added to milktk/models/__init__.py (lines 8, 36-37)
+    - ✅ **Error Handling**: `FaceRestorationError` defined in milktk/utils/exceptions.py (line 108) with error code MILKTK_207
     - ✅ **Model Lifecycle**: Comprehensive model management with lazy loading, device switching, and cleanup in __del__ method
     - ✅ **Device Management**: AUTO/CPU/GPU device resolution with torch.cuda.is_available() detection
     - ✅ **Error Integration**: FaceRestorationError inherits from ModelInferenceError with proper error propagation
@@ -370,9 +370,9 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Requirements - CLI Interface*
 
 - [x] 3.1.1 **Add face restoration CLI arguments to main CLI interface** ✅ COMPLETED
-  - *Hint*: Follow existing CLI patterns in `personfromvid/cli.py` lines 88-108 (face crop arguments) and lines 599-636 (configuration overrides)
+  - *Hint*: Follow existing CLI patterns in `milktk/cli.py` lines 88-108 (face crop arguments) and lines 599-636 (configuration overrides)
   - *Consider*: Argument naming consistency, help text clarity, default value handling, validation feedback
-  - *Files*: `personfromvid/cli.py`
+  - *Files*: `milktk/cli.py`
   - *Risk*: CLI argument conflicts, user confusion with complex options, validation error messages
   - **IMPLEMENTATION PLAN**:
     - **CLI Arguments Addition**:
@@ -418,9 +418,9 @@ The implementation is divided into three incremental phases that build functiona
 *Spec Reference: Section Requirements - Edge Cases & Error Handling*
 
 - [x] 3.2.1 **Implement comprehensive error handling across all face restoration components** ✅ COMPLETED
-  - *Hint*: Follow error handling patterns from `personfromvid/utils/exceptions.py` and `personfromvid/models/face_detector.py` lines 646-698
+  - *Hint*: Follow error handling patterns from `milktk/utils/exceptions.py` and `milktk/models/face_detector.py` lines 646-698
   - *Consider*: Error propagation, user-friendly messages, logging levels, fallback mechanisms
-      - *Files*: `personfromvid/utils/exceptions.py`, `personfromvid/models/face_restorer.py`, `personfromvid/output/image_writer.py`
+      - *Files*: `milktk/utils/exceptions.py`, `milktk/models/face_restorer.py`, `milktk/output/image_writer.py`
     - *Risk*: Silent failures, unclear error messages, performance impact from excessive error checking
     - **IMPLEMENTATION COMPLETED**:
       - ✅ **Exception Classes**: FaceRestorationError defined in utils/exceptions.py with proper hierarchy (inherits from ModelInferenceError)

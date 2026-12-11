@@ -6,8 +6,8 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from personfromvid.data.detection_results import FaceDetection, HeadPoseResult
-from personfromvid.models.head_pose_estimator import (
+from milktk.data.detection_results import FaceDetection, HeadPoseResult
+from milktk.models.head_pose_estimator import (
     DEFAULT_CONFIDENCE_THRESHOLD,
     DEFAULT_MAX_ROLL,
     DEFAULT_PITCH_THRESHOLD,
@@ -16,8 +16,8 @@ from personfromvid.models.head_pose_estimator import (
     HeadPoseEstimator,
     create_head_pose_estimator,
 )
-from personfromvid.models.model_configs import ModelFormat
-from personfromvid.utils.exceptions import HeadPoseEstimationError
+from milktk.models.model_configs import ModelFormat
+from milktk.utils.exceptions import HeadPoseEstimationError
 
 # Test constants to reduce duplication
 TEST_HEAD_POSE_MODEL = "sixdrepnet"  # Use actual default model from config
@@ -52,9 +52,9 @@ class TestHeadPoseEstimator:
             direction="looking_left"
         )
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_init_success(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test successful HeadPoseEstimator initialization."""
         mock_get_model.return_value = self.mock_model_config
@@ -77,7 +77,7 @@ class TestHeadPoseEstimator:
         mock_get_model.assert_called_once_with(TEST_HEAD_POSE_MODEL)
         mock_get_manager.assert_called_once()
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
     def test_init_unknown_model(self, mock_get_model):
         """Test initialization with unknown model."""
         mock_get_model.return_value = None
@@ -85,9 +85,9 @@ class TestHeadPoseEstimator:
         with pytest.raises(HeadPoseEstimationError, match="Unknown head pose estimation model"):
             HeadPoseEstimator("unknown_model")
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_init_unsupported_device(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test initialization with unsupported device."""
         mock_config = Mock()
@@ -101,41 +101,41 @@ class TestHeadPoseEstimator:
 
     def test_resolve_device_auto_with_cuda(self):
         """Test device resolution with auto and CUDA available."""
-        with patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator._resolve_device') as mock_resolve:
+        with patch('milktk.models.head_pose_estimator.HeadPoseEstimator._resolve_device') as mock_resolve:
             mock_resolve.return_value = "cuda"
             estimator = Mock()
-            from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+            from milktk.models.head_pose_estimator import HeadPoseEstimator
             device = HeadPoseEstimator._resolve_device(estimator, "auto")
             assert device == "cuda"
 
     def test_resolve_device_auto_without_cuda(self):
         """Test device resolution with auto and no CUDA."""
-        with patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator._resolve_device') as mock_resolve:
+        with patch('milktk.models.head_pose_estimator.HeadPoseEstimator._resolve_device') as mock_resolve:
             mock_resolve.return_value = "cpu"
             estimator = Mock()
-            from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+            from milktk.models.head_pose_estimator import HeadPoseEstimator
             device = HeadPoseEstimator._resolve_device(estimator, "auto")
             assert device == "cpu"
 
     def test_resolve_device_auto_no_torch(self):
         """Test device resolution with auto and no PyTorch."""
-        with patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator._resolve_device') as mock_resolve:
+        with patch('milktk.models.head_pose_estimator.HeadPoseEstimator._resolve_device') as mock_resolve:
             mock_resolve.return_value = "cpu"
             estimator = Mock()
-            from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+            from milktk.models.head_pose_estimator import HeadPoseEstimator
             device = HeadPoseEstimator._resolve_device(estimator, "auto")
             assert device == "cpu"
 
     def test_resolve_device_explicit(self):
         """Test explicit device resolution."""
         estimator = Mock()
-        from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+        from milktk.models.head_pose_estimator import HeadPoseEstimator
         assert HeadPoseEstimator._resolve_device(estimator, "cpu") == "cpu"
         assert HeadPoseEstimator._resolve_device(estimator, "cuda") == "cuda"
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_load_model_pickle_format(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test loading model with PICKLE format."""
         # Override the default config for this specific test
@@ -155,9 +155,9 @@ class TestHeadPoseEstimator:
             estimator._load_model()
             mock_load_hopenet.assert_called_once()
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_load_model_onnx_format(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test loading model with ONNX format."""
         mock_config = Mock()
@@ -176,9 +176,9 @@ class TestHeadPoseEstimator:
             estimator._load_model()
             mock_load_onnx.assert_called_once()
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_load_model_pytorch_format(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test loading model with PyTorch format."""
         mock_config = Mock()
@@ -197,9 +197,9 @@ class TestHeadPoseEstimator:
             estimator._load_model()
             mock_load_pytorch.assert_called_once()
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_load_model_unsupported_format(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test loading model with unsupported format."""
         mock_config = Mock()
@@ -217,9 +217,9 @@ class TestHeadPoseEstimator:
         with pytest.raises(HeadPoseEstimationError, match="Unsupported model format"):
             estimator._load_model()
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_estimate_head_pose_success(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test successful head pose estimation."""
         mock_get_model.return_value = self.mock_model_config
@@ -247,9 +247,9 @@ class TestHeadPoseEstimator:
                 assert result.roll == 2.1
                 assert result.confidence == 0.88
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_estimate_head_pose_empty_image(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test head pose estimation with empty image."""
         mock_get_model.return_value = self.mock_model_config
@@ -261,9 +261,9 @@ class TestHeadPoseEstimator:
         with pytest.raises(HeadPoseEstimationError, match="Input face image is empty or None"):
             estimator.estimate_head_pose(np.array([]))
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_estimate_head_pose_invalid_shape(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test head pose estimation with invalid image shape."""
         mock_get_model.return_value = self.mock_model_config
@@ -284,9 +284,9 @@ class TestHeadPoseEstimator:
                 with pytest.raises(HeadPoseEstimationError, match="Head pose estimation failed.*3-channel"):
                     estimator.estimate_head_pose(invalid_image)
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_estimate_batch_success(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test successful batch head pose estimation."""
         mock_get_model.return_value = self.mock_model_config
@@ -304,9 +304,9 @@ class TestHeadPoseEstimator:
                 for result in results:
                     assert isinstance(result, HeadPoseResult)
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_estimate_batch_empty_list(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test batch estimation with empty list."""
         mock_get_model.return_value = self.mock_model_config
@@ -318,9 +318,9 @@ class TestHeadPoseEstimator:
 
         assert results == []
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_estimate_batch_with_invalid_image(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test batch estimation with invalid image in batch."""
         mock_get_model.return_value = self.mock_model_config
@@ -335,7 +335,7 @@ class TestHeadPoseEstimator:
     def test_normalize_angle(self):
         """Test angle normalization."""
         estimator = Mock()
-        from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+        from milktk.models.head_pose_estimator import HeadPoseEstimator
 
         # Test normal angles
         assert HeadPoseEstimator._normalize_angle(estimator, 45.0) == 45.0
@@ -346,9 +346,9 @@ class TestHeadPoseEstimator:
         assert abs(HeadPoseEstimator._normalize_angle(estimator, -190.0) - 170.0) < 0.001
         assert abs(HeadPoseEstimator._normalize_angle(estimator, 360.0)) < 0.001
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_angles_to_direction(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test angle to direction conversion."""
         mock_get_model.return_value = self.mock_model_config
@@ -375,9 +375,9 @@ class TestHeadPoseEstimator:
         assert direction == "front"
         mock_classifier_instance.classify_head_angle.assert_called_once_with(60.0, 0.0, 0.0)
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_is_valid_orientation(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test valid orientation checking."""
         mock_get_model.return_value = self.mock_model_config
@@ -398,9 +398,9 @@ class TestHeadPoseEstimator:
         assert is_valid is True
         mock_classifier_instance.is_valid_orientation.assert_called_once_with(15.0)
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_is_facing_forward(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test forward-facing detection."""
         mock_get_model.return_value = self.mock_model_config
@@ -425,9 +425,9 @@ class TestHeadPoseEstimator:
         # Test outside forward thresholds
         assert estimator.is_facing_forward(60.0, 40.0, 35.0) is False
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_set_forward_facing_thresholds(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test setting forward-facing thresholds."""
         mock_get_model.return_value = self.mock_model_config
@@ -440,9 +440,9 @@ class TestHeadPoseEstimator:
         assert estimator.forward_yaw_threshold == 50.0
         assert estimator.forward_pitch_threshold == 35.0
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_set_angle_thresholds(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test setting angle thresholds."""
         mock_get_model.return_value = self.mock_model_config
@@ -469,9 +469,9 @@ class TestHeadPoseEstimator:
             yaw=25.0, pitch=20.0, profile_yaw=70.0, max_roll=25.0
         )
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_get_model_info(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test getting model information."""
         mock_get_model.return_value = self.mock_model_config
@@ -491,10 +491,10 @@ class TestHeadPoseEstimator:
 
     def test_calculate_confidence(self):
         """Test confidence calculation."""
-        with patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator._calculate_confidence') as mock_calc:
+        with patch('milktk.models.head_pose_estimator.HeadPoseEstimator._calculate_confidence') as mock_calc:
             mock_calc.return_value = 0.9
             estimator = Mock()
-            from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+            from milktk.models.head_pose_estimator import HeadPoseEstimator
 
             # Test high-confidence front pose
             confidence = HeadPoseEstimator._calculate_confidence(estimator, 0.0, 0.0, 0.0)
@@ -502,10 +502,10 @@ class TestHeadPoseEstimator:
 
     def test_softmax_to_angle(self):
         """Test softmax prediction to angle conversion."""
-        with patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator._softmax_to_angle') as mock_softmax:
+        with patch('milktk.models.head_pose_estimator.HeadPoseEstimator._softmax_to_angle') as mock_softmax:
             mock_softmax.return_value = 0.0
             estimator = Mock()
-            from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+            from milktk.models.head_pose_estimator import HeadPoseEstimator
 
             # Mock softmax predictions (66 bins for HopeNet)
             predictions = np.zeros(66)
@@ -514,14 +514,14 @@ class TestHeadPoseEstimator:
             angle = HeadPoseEstimator._softmax_to_angle(estimator, predictions)
             assert angle == 0.0  # Should be 0 degrees
 
-    @patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model')
-    @patch('personfromvid.models.head_pose_estimator.get_model_manager')
-    @patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier')
+    @patch('milktk.models.head_pose_estimator.ModelConfigs.get_model')
+    @patch('milktk.models.head_pose_estimator.get_model_manager')
+    @patch('milktk.models.head_pose_estimator.HeadAngleClassifier')
     def test_process_frame_batch(self, mock_classifier, mock_get_manager, mock_get_model):
         """Test frame batch processing."""
         from pathlib import Path
 
-        from personfromvid.data.frame_data import FrameData, ImageProperties, SourceInfo
+        from milktk.data.frame_data import FrameData, ImageProperties, SourceInfo
 
         mock_get_model.return_value = self.mock_model_config
         mock_get_manager.return_value = self.mock_model_manager
@@ -571,7 +571,7 @@ class TestHeadPoseEstimator:
         estimator = Mock()
         estimator._model = Mock()
 
-        from personfromvid.models.head_pose_estimator import HeadPoseEstimator
+        from milktk.models.head_pose_estimator import HeadPoseEstimator
         HeadPoseEstimator.__del__(estimator)
 
         # Should not raise any exceptions
@@ -580,7 +580,7 @@ class TestHeadPoseEstimator:
 class TestCreateHeadPoseEstimator:
     """Tests for create_head_pose_estimator factory function."""
 
-    @patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator')
+    @patch('milktk.models.head_pose_estimator.HeadPoseEstimator')
     def test_create_default(self, mock_estimator_class):
         """Test creating estimator with default parameters."""
         mock_estimator_class.return_value = Mock()
@@ -594,7 +594,7 @@ class TestCreateHeadPoseEstimator:
         assert call_args[1]['confidence_threshold'] == DEFAULT_CONFIDENCE_THRESHOLD
         assert call_args[1]['config'] is None
 
-    @patch('personfromvid.models.head_pose_estimator.HeadPoseEstimator')
+    @patch('milktk.models.head_pose_estimator.HeadPoseEstimator')
     def test_create_custom(self, mock_estimator_class):
         """Test creating estimator with custom parameters."""
         mock_estimator_class.return_value = Mock()
@@ -619,9 +619,9 @@ class TestHeadPoseEstimatorIntegration:
     def test_realistic_head_pose_estimation(self):
         """Test head pose estimation with realistic face images."""
         # This would require actual model files, so we'll mock the inference
-        with patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model') as mock_get_model:
-            with patch('personfromvid.models.head_pose_estimator.get_model_manager') as mock_get_manager:
-                with patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier') as mock_classifier:
+        with patch('milktk.models.head_pose_estimator.ModelConfigs.get_model') as mock_get_model:
+            with patch('milktk.models.head_pose_estimator.get_model_manager') as mock_get_manager:
+                with patch('milktk.models.head_pose_estimator.HeadAngleClassifier') as mock_classifier:
                     # Set up mocks
                     mock_config = Mock()
                     mock_config.input_size = (224, 224)
@@ -663,9 +663,9 @@ class TestHeadPoseEstimatorIntegration:
         # This test would verify batch processing performance benefits
         # For now, we'll just test that batch processing works correctly
 
-        with patch('personfromvid.models.head_pose_estimator.ModelConfigs.get_model') as mock_get_model:
-            with patch('personfromvid.models.head_pose_estimator.get_model_manager') as mock_get_manager:
-                with patch('personfromvid.models.head_pose_estimator.HeadAngleClassifier') as mock_classifier:
+        with patch('milktk.models.head_pose_estimator.ModelConfigs.get_model') as mock_get_model:
+            with patch('milktk.models.head_pose_estimator.get_model_manager') as mock_get_manager:
+                with patch('milktk.models.head_pose_estimator.HeadAngleClassifier') as mock_classifier:
                     # Set up mocks
                     mock_config = Mock()
                     mock_config.input_size = (224, 224)

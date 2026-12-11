@@ -1,14 +1,14 @@
 # Code Quality Analysis
 
-This document summarizes the results of running `black`, `ruff`, `mypy`, and `pytest` on the `personfromvid/` codebase.
+This document summarizes the results of running `black`, `ruff`, `mypy`, and `pytest` on the `milktk/` codebase.
 
 ## 1. Code Formatting (`black`)
 
 The following command was used to format the codebase:
 ```bash
-black personfromvid/
+black milktk/
 ```
-The `black` command processed 57 files and reformatted 1 file (`personfromvid/core/steps/person_selection.py`), with 56 files left unchanged.
+The `black` command processed 57 files and reformatted 1 file (`milktk/core/steps/person_selection.py`), with 56 files left unchanged.
 
 **Conclusion**: Code formatting is now fully consistent across the codebase.
 
@@ -26,7 +26,7 @@ The `ruff` check passed with no errors or warnings reported.
 
 **Current Status Command**:
 ```bash
-mypy personfromvid/
+mypy milktk/
 ```
 
 The `mypy` analysis reveals **401 errors in 36 files**. The major categories of errors include:
@@ -40,10 +40,10 @@ The `mypy` analysis reveals **401 errors in 36 files**. The major categories of 
 
 ### Sample `mypy` Output:
 ```
-personfromvid/core/steps/quality_assessment.py:42: error: Item "None" of "Optional[StepProgress]" has no attribute "start"  [union-attr]
-personfromvid/analysis/quality_assessor.py:110: error: Function is missing a return type annotation  [no-untyped-def]
-personfromvid/output/crop_utils.py:36: error: Statement is unreachable  [unreachable]
-personfromvid/core/frame_extractor.py:100: error: Function "builtins.callable" is not valid as a type  [valid-type]
+milktk/core/steps/quality_assessment.py:42: error: Item "None" of "Optional[StepProgress]" has no attribute "start"  [union-attr]
+milktk/analysis/quality_assessor.py:110: error: Function is missing a return type annotation  [no-untyped-def]
+milktk/output/crop_utils.py:36: error: Statement is unreachable  [unreachable]
+milktk/core/frame_extractor.py:100: error: Function "builtins.callable" is not valid as a type  [valid-type]
 ```
 
 **Conclusion**: The codebase has significant type safety issues. The prevalence of `[union-attr]` errors on `Optional` types represents a major risk for runtime `AttributeError` exceptions and should be the highest priority to address.
@@ -52,7 +52,7 @@ personfromvid/core/frame_extractor.py:100: error: Function "builtins.callable" i
 
 The following command was used to run the test suite and generate a coverage report:
 ```bash
-pytest --cov=personfromvid --cov-report=term-missing
+pytest --cov=milktk --cov-report=term-missing
 ```
 
 **Test Results**: **744 tests passed, 3 skipped** with 6 warnings. All tests executed successfully without failures.
@@ -70,11 +70,11 @@ pytest --cov=personfromvid --cov-report=term-missing
 ```
 Name                                              Stmts   Miss  Cover
 -------------------------------------------------------------------------------
-personfromvid/analysis/person_builder.py            172     14    92%
-personfromvid/data/person.py                        116      1    99%
-personfromvid/utils/progress.py                     208      7    97%
-personfromvid/models/model_manager.py                97      3    97%
-personfromvid/data/context.py                        38      1    97%
+milktk/analysis/person_builder.py            172     14    92%
+milktk/data/person.py                        116      1    99%
+milktk/utils/progress.py                     208      7    97%
+milktk/models/model_manager.py                97      3    97%
+milktk/data/context.py                        38      1    97%
 -------------------------------------------------------------------------------
 TOTAL                                              8132   2373    71%
 ```

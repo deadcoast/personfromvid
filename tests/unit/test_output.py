@@ -7,16 +7,16 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from personfromvid.data import Config, ProcessingContext
-from personfromvid.data.detection_results import CloseupDetection, FaceDetection
-from personfromvid.data.frame_data import (
+from milktk.data import Config, ProcessingContext
+from milktk.data.detection_results import CloseupDetection, FaceDetection
+from milktk.data.frame_data import (
     FrameData,
     ImageProperties,
     SelectionInfo,
     SourceInfo,
 )
-from personfromvid.output.image_writer import ImageWriter
-from personfromvid.output.naming_convention import NamingConvention
+from milktk.output.image_writer import ImageWriter
+from milktk.output.naming_convention import NamingConvention
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def processing_context(tmp_path):
     output_dir = tmp_path / 'output'
 
     # Create ProcessingContext
-    with patch('personfromvid.core.temp_manager.TempManager') as MockTempManager:
+    with patch('milktk.core.temp_manager.TempManager') as MockTempManager:
         # If tests need the temp_manager, you can configure the mock here
         # For NamingConvention and ImageWriter, they might need paths from it
         mock_temp_manager = MockTempManager.return_value
@@ -277,7 +277,7 @@ class TestImageWriter:
             )
             assert found_in_save_logic, f"Format {fmt} missing from save logic"
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_save_full_frame(self, mock_fromarray, processing_context, sample_frame_data):
         """Test saving a full frame image."""
         mock_pil_image = Mock()
@@ -301,7 +301,7 @@ class TestImageWriter:
         mock_pil_image.save.assert_called_once()
         assert output_files[0].endswith('.png')
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_save_face_crop(self, mock_fromarray, processing_context, sample_frame_data):
         """Test saving a cropped face image."""
         mock_pil_image = Mock()
@@ -333,7 +333,7 @@ class TestImageWriter:
         # Verify it's a face crop file
         assert 'face' in output_files[0]
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_resize_full_frame(self, mock_fromarray, processing_context, sample_frame_data):
         """Test resizing full frame images."""
         mock_pil_image = Mock()
@@ -362,7 +362,7 @@ class TestImageWriter:
         # New dimensions: width=1024, height=576
         assert resize_call == (1024, 576)
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_resize_face_crop_with_resize_config(self, mock_fromarray, processing_context, sample_frame_data):
         """Test face crop respects resize configuration instead of default 512."""
         mock_pil_image = Mock()
@@ -393,7 +393,7 @@ class TestImageWriter:
             # _crop_face should have been called
             mock_crop_face.assert_called_once()
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_no_resize_when_image_smaller_than_target(self, mock_fromarray, processing_context, sample_frame_data):
         """Test that resize is not applied when image is smaller than target."""
         mock_pil_image = Mock()
@@ -422,7 +422,7 @@ class TestImageWriter:
         # Create a large test image
         large_image = np.zeros((1080, 1920, 3), dtype=np.uint8)
 
-        with patch('personfromvid.output.image_writer.Image.fromarray') as mock_fromarray:
+        with patch('milktk.output.image_writer.Image.fromarray') as mock_fromarray:
             mock_pil_image = Mock()
             mock_fromarray.return_value = mock_pil_image
             mock_pil_image.resize.return_value = mock_pil_image
@@ -476,7 +476,7 @@ class TestImageWriter:
             landmarks=[]
         )
 
-        with patch('personfromvid.output.image_writer.Image.fromarray') as mock_fromarray:
+        with patch('milktk.output.image_writer.Image.fromarray') as mock_fromarray:
             mock_pil_image = Mock()
             mock_fromarray.return_value = mock_pil_image
             mock_pil_image.resize.return_value = mock_pil_image
@@ -501,7 +501,7 @@ class TestImageWriter:
             landmarks=[]
         )
 
-        with patch('personfromvid.output.image_writer.Image.fromarray') as mock_fromarray:
+        with patch('milktk.output.image_writer.Image.fromarray') as mock_fromarray:
             mock_pil_image = Mock()
             mock_fromarray.return_value = mock_pil_image
             mock_pil_image.resize.return_value = mock_pil_image
@@ -544,7 +544,7 @@ class TestImageWriter:
         stats = writer.get_output_statistics()
         assert stats["resize"] is None
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_pose_cropping_feature_enabled(self, mock_fromarray, processing_context, sample_frame_data):
         """Test pose cropping feature when enabled - should only generate crops, no full frames."""
         mock_pil_image = Mock()
@@ -562,7 +562,7 @@ class TestImageWriter:
         sample_frame_data.selections.selection_rank = 1
 
         # Add required pose detection data for pose cropping
-        from personfromvid.data.detection_results import PoseDetection
+        from milktk.data.detection_results import PoseDetection
         pose_detection = PoseDetection(
             bbox=(400, 200, 800, 900),  # x1, y1, x2, y2
             confidence=0.9,
@@ -593,7 +593,7 @@ class TestImageWriter:
             assert len(crop_files) == 1
             assert len(regular_files) == 0
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_pose_cropping_feature_disabled(self, mock_fromarray, processing_context, sample_frame_data):
         """Test pose cropping feature when disabled."""
         mock_pil_image = Mock()
@@ -641,7 +641,7 @@ class TestImageWriter:
         assert not writer._face_restorer_initialized
 
         # Mock the FaceRestorer creation
-        with patch('personfromvid.models.face_restorer.create_face_restorer') as mock_create_restorer:
+        with patch('milktk.models.face_restorer.create_face_restorer') as mock_create_restorer:
             mock_restorer = Mock()
             mock_create_restorer.return_value = mock_restorer
 
@@ -679,7 +679,7 @@ class TestImageWriter:
         writer = ImageWriter(context=processing_context)
 
         # Mock the FaceRestorer creation to fail
-        with patch('personfromvid.models.face_restorer.create_face_restorer') as mock_create_restorer:
+        with patch('milktk.models.face_restorer.create_face_restorer') as mock_create_restorer:
             mock_create_restorer.side_effect = Exception("Model loading failed")
 
             # Should handle the error gracefully
@@ -689,7 +689,7 @@ class TestImageWriter:
             assert writer._face_restorer is None
             assert writer._face_restorer_initialized  # Should mark as initialized even on failure
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_face_restoration_applied_to_face_crops(self, mock_fromarray, processing_context):
         """Test that face restoration is applied to face crops when enabled."""
         # Enable face restoration
@@ -731,7 +731,7 @@ class TestImageWriter:
             # Result should be the restored image
             assert np.array_equal(result, mock_restored_image)
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_face_restoration_fallback_on_error(self, mock_fromarray, processing_context):
         """Test fallback to Lanczos when face restoration fails."""
         # Enable face restoration
@@ -768,7 +768,7 @@ class TestImageWriter:
                 # Should fall back to Lanczos upscaling
                 mock_pil_image.resize.assert_called()
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_face_restoration_disabled_uses_lanczos(self, mock_fromarray, processing_context):
         """Test that Lanczos is used when face restoration is disabled."""
         # Disable face restoration
@@ -810,7 +810,7 @@ class TestImageWriter:
         test_strengths = [0.0, 0.5, 0.8, 1.0]
 
         # Mock the FaceRestorer class directly to avoid heavy model loading
-        with patch('personfromvid.models.face_restorer.create_face_restorer') as mock_create_restorer:
+        with patch('milktk.models.face_restorer.create_face_restorer') as mock_create_restorer:
             mock_restorer = Mock()
             mock_restorer.restore_face.return_value = np.ones((512, 512, 3), dtype=np.uint8)
             mock_create_restorer.return_value = mock_restorer
@@ -839,7 +839,7 @@ class TestImageWriter:
                 call_args = mock_restorer.restore_face.call_args
                 assert call_args[1]['strength'] == strength
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_face_restoration_target_size_calculation(self, mock_fromarray, processing_context):
         """Test that target size is calculated correctly for face restoration."""
         # Enable face restoration
@@ -883,7 +883,7 @@ class TestImageWriter:
         mock_restorer = Mock()
 
         with patch.object(writer.image_processor, '_get_face_restorer', return_value=mock_restorer):
-            with patch('personfromvid.output.image_processor.Image.fromarray'):
+            with patch('milktk.output.image_processor.Image.fromarray'):
                 # Call crop_and_resize without use_face_restoration flag (default False for pose crops)
                 writer.image_processor.crop_and_resize(test_image, (0, 0, 200, 200), 0.1, use_face_restoration=False)
 
@@ -957,7 +957,7 @@ class TestOutputGenerationStep:
     @pytest.fixture
     def output_step(self, mock_pipeline, mock_state, mock_formatter):
         """Create OutputGenerationStep instance for testing."""
-        from personfromvid.core.steps.output_generation import OutputGenerationStep
+        from milktk.core.steps.output_generation import OutputGenerationStep
 
         # Setup mock pipeline with required attributes
         mock_pipeline.state = mock_state
@@ -974,8 +974,8 @@ class TestOutputGenerationStep:
     @pytest.fixture
     def sample_person_selection(self, sample_frame_data):
         """Create sample PersonSelection for testing."""
-        from personfromvid.analysis.person_selector import PersonSelection
-        from personfromvid.data.person import BodyUnknown, Person, PersonQuality
+        from milktk.analysis.person_selector import PersonSelection
+        from milktk.data.person import BodyUnknown, Person, PersonQuality
 
         person = Person(
             person_id=0,
@@ -1051,7 +1051,7 @@ class TestOutputGenerationStep:
         assert input_type == "person_selection"
         assert len(input_data) == 1
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_process_person_selections(self, mock_image_writer_class, output_step, sample_person_selection):
         """Test processing PersonSelection objects."""
         # Setup mocks
@@ -1075,7 +1075,7 @@ class TestOutputGenerationStep:
         mock_image_writer.save_person_outputs.assert_called_once_with(sample_person_selection)
         assert output_step.state.processing_stats["total_output_files"] == 3
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_process_frame_selections(self, mock_image_writer_class, output_step, sample_frame_data):
         """Test processing frame IDs (backwards compatibility)."""
         # Setup mocks
@@ -1105,7 +1105,7 @@ class TestOutputGenerationStep:
         step_progress.start.assert_called_once_with(0)
         output_step.formatter.print_warning.assert_called_once()
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_generate_output_for_person_selection(self, mock_image_writer_class, output_step, sample_person_selection):
         """Test generating output for a single PersonSelection."""
         mock_image_writer = Mock()
@@ -1131,7 +1131,7 @@ class TestOutputGenerationStep:
         assert output_step.state.processing_stats["total_output_files"] == 2
         step_progress.set_data.assert_called_once()
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_execute_with_person_selection_input(self, mock_image_writer_class, output_step, sample_person_selection):
         """Test execute method with PersonSelection input."""
         # Setup mocks
@@ -1165,7 +1165,7 @@ class TestOutputGenerationStep:
         step_progress.start.assert_called_once_with(3)
         mock_image_writer.save_person_outputs.assert_called_once()
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_execute_with_frame_selection_input(self, mock_image_writer_class, output_step, sample_frame_data):
         """Test execute method with frame selection input (backwards compatibility)."""
         # Setup mocks
@@ -1206,7 +1206,7 @@ class TestOutputGenerationStep:
         output_step.state.start_step.assert_called_once_with("output_generation")
         step_progress.start.assert_called_once_with(0)
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_execute_error_handling(self, mock_image_writer_class, output_step, sample_person_selection):
         """Test execute method error handling."""
         # Force an exception during execution
@@ -1222,7 +1222,7 @@ class TestOutputGenerationStep:
         output_step.logger.error.assert_called_once()
         output_step.state.fail_step.assert_called_once_with("output_generation", "Test error")
 
-    @patch('personfromvid.core.steps.output_generation.ImageWriter')
+    @patch('milktk.core.steps.output_generation.ImageWriter')
     def test_person_selection_processing_error_propagates(self, mock_image_writer_class, output_step, sample_person_selection):
         """A failed write must not produce a successful output step."""
         # Setup: First PersonSelection fails before the second is attempted
@@ -1249,13 +1249,13 @@ class TestImageWriterPersonSelection:
     @pytest.fixture
     def sample_person_selection(self, sample_frame_data):
         """Create a sample PersonSelection for testing."""
-        from personfromvid.analysis.person_selector import PersonSelection
-        from personfromvid.data.detection_results import (
+        from milktk.analysis.person_selector import PersonSelection
+        from milktk.data.detection_results import (
             FaceDetection,
             HeadPoseResult,
             PoseDetection,
         )
-        from personfromvid.data.person import Person, PersonQuality
+        from milktk.data.person import Person, PersonQuality
 
         # Create a person with both face and body detections
         person = Person(
@@ -1293,9 +1293,9 @@ class TestImageWriterPersonSelection:
     @pytest.fixture
     def sample_person_selection_face_only(self, sample_frame_data):
         """Create a PersonSelection with face only (no body)."""
-        from personfromvid.analysis.person_selector import PersonSelection
-        from personfromvid.data.detection_results import FaceDetection, HeadPoseResult
-        from personfromvid.data.person import BodyUnknown, Person, PersonQuality
+        from milktk.analysis.person_selector import PersonSelection
+        from milktk.data.detection_results import FaceDetection, HeadPoseResult
+        from milktk.data.person import BodyUnknown, Person, PersonQuality
 
         person = Person(
             person_id=1,
@@ -1327,9 +1327,9 @@ class TestImageWriterPersonSelection:
     @pytest.fixture
     def sample_person_selection_body_only(self, sample_frame_data):
         """Create a PersonSelection with body only (no face)."""
-        from personfromvid.analysis.person_selector import PersonSelection
-        from personfromvid.data.detection_results import PoseDetection
-        from personfromvid.data.person import FaceUnknown, Person, PersonQuality
+        from milktk.analysis.person_selector import PersonSelection
+        from milktk.data.detection_results import PoseDetection
+        from milktk.data.person import FaceUnknown, Person, PersonQuality
 
         person = Person(
             person_id=2,
@@ -1352,7 +1352,7 @@ class TestImageWriterPersonSelection:
             category="additional"
         )
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_save_person_outputs_with_face_and_body(self, mock_fromarray, processing_context, sample_person_selection):
         """Test saving person outputs with both face and body detections."""
         mock_pil_image = Mock()
@@ -1382,7 +1382,7 @@ class TestImageWriterPersonSelection:
         assert '_face_' in face_file
         assert 'crop' in body_file
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_save_person_outputs_face_only(self, mock_fromarray, processing_context, sample_person_selection_face_only):
         """Test saving person outputs with face detection only."""
         mock_pil_image = Mock()
@@ -1412,7 +1412,7 @@ class TestImageWriterPersonSelection:
         # Face-only person should have "unknown" pose in full frame filename
         assert 'unknown' in full_frame_files[0]
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_save_person_outputs_body_only(self, mock_fromarray, processing_context, sample_person_selection_body_only):
         """Test saving person outputs with body detection only."""
         mock_pil_image = Mock()
@@ -1432,7 +1432,7 @@ class TestImageWriterPersonSelection:
         assert 'walking' in output_files[0]  # Uses the primary pose classification
         assert 'crop' in output_files[0]
 
-    @patch('personfromvid.output.image_writer.Image.fromarray')
+    @patch('milktk.output.image_writer.Image.fromarray')
     def test_save_person_outputs_full_frame_fallback(self, mock_fromarray, processing_context, sample_person_selection):
         """Test full frame output when pose cropping is disabled."""
         mock_pil_image = Mock()

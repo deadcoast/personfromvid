@@ -2,13 +2,13 @@
 
 from unittest.mock import Mock
 
-from personfromvid.analysis.person_builder import PersonBuilder
-from personfromvid.data.detection_results import (
+from milktk.analysis.person_builder import PersonBuilder
+from milktk.data.detection_results import (
     FaceDetection,
     HeadPoseResult,
     PoseDetection,
 )
-from personfromvid.data.person import BodyUnknown, FaceUnknown, Person, PersonQuality
+from milktk.data.person import BodyUnknown, FaceUnknown, Person, PersonQuality
 
 
 class TestPersonBuilder:
